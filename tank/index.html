@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>神经装甲 · 坦克进化实验场</title>
+<meta name="claude:search" content="Top-down tank battle lab where every tank has its own neural network and each team a macro strategy network, trained by neuroevolution. Research tools: seeded runs, metric charts, editable fitness weights, freeze team, champion loading, heatmaps, network visualizer, genome export. Rear-armor, ammo, repair packs, line of sight, tread marks and explosions.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e8ebed;--pn:#fff;--tx:#1b2127;--mu:#66717b;--ln:#d0d6db;--ac:#b86e00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1215;--pn:#161c21;--tx:#dde3e8;--mu:#85919c;--ln:#28313a;--ac:#e9a23b}}
+:root[data-theme=dark]{--bg:#0e1215;--pn:#161c21;--tx:#dde3e8;--mu:#85919c;--ln:#28313a;--ac:#e9a23b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-bottom:1px solid var(--ln)}
+h1{margin:0;font-size:19px;letter-spacing:.12em}small{color:var(--mu)}#tb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
+main{display:flex;flex-wrap:wrap;gap:10px;padding:10px;align-items:flex-start}#L{flex:1 1 560px;min-width:0}
+#c{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 0 0 1px var(--ln);cursor:crosshair;touch-action:none}
+#st{margin:0 0 6px;font:12px ui-monospace,Menlo,monospace;color:var(--mu)}#st b{color:var(--tx)}
+aside{flex:0 0 340px;max-width:100%;background:var(--pn);border-radius:6px;box-shadow:0 0 0 1px var(--ln)}
+nav{display:flex;border-bottom:1px solid var(--ln)}nav button{flex:1;border:0;border-radius:0;background:none;padding:8px 0;color:var(--mu)}nav button.on{color:var(--tx);box-shadow:inset 0 -2px var(--ac)}
+section{display:none;padding:10px}section.on{display:block}
+button,select,input[type=number]{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:4px;padding:3px 8px}button{cursor:pointer}button:hover{border-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac)}.r{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}label{display:block;margin:4px 0}label b{color:var(--ac)}
+input[type=range]{width:100%;margin:0;accent-color:var(--ac)}#sp{width:120px}
+.v{width:100%;height:auto;display:block;margin-top:6px;background:var(--bg);border-radius:4px}.mu{color:var(--mu);font-size:12px;min-height:1.4em}
+h4{margin:12px 0 4px;font-size:12px;color:var(--mu)}textarea{width:100%;height:70px;font:11px ui-monospace,monospace;background:var(--bg);color:var(--tx);border:1px solid var(--ln)}
+.b{display:flex;align-items:center;gap:6px;font-size:12px}.b span{width:62px;color:var(--mu)}.b i{flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}.b u{display:block;height:100%}.b em{width:44px;text-align:right;font-style:normal}
+#fw{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}#fw label{display:flex;justify-content:space-between;align-items:center}#fw input{width:64px}#lg{white-space:pre-wrap;color:var(--mu);font-size:12px;margin-top:6px}
+.t{display:inline-block;margin-right:8px}
+</style></head><body>
+<header><h1>神经装甲</h1><small>坦克神经网络进化实验场</small><div id=tb><button id=bp></button><button id=bs>单步</button><button id=bn>强制进化</button><button id=au title='预训练模仿教师，再对战脚本对手课程，最后自博弈'>一键强化训练</button><button id=br>重置</button><label>速度 <input id=sp type=range min=0 max=9 value=4> <b id=sv></b></label></div></header>
+<main><div id=L><div id=st></div><canvas id=c></canvas><div class=mu style="margin-top:6px">点击坦克查看大脑，滚轮缩放，Shift 或右键拖动平移，双击复位。尾部装甲最弱（×1.8），正面最硬（×0.6）。视线被掩体挡住就看不到敌人；补给点：绿色=修理，黄色=弹药。快捷键：P 暂停，N 进化。</div></div>
+<aside><nav id=nv></nav>
+<section><div class=r><button id=a0>+琥珀</button><button id=a1>+青</button><button id=dl>移除选中</button><button id=cb title='把选中坦克的网络复制给全队（带小幅变异）'>大脑→全队</button><button id=eb>导出此脑</button><button id=ps>接管选中</button></div><div id=si class=mu></div><canvas id=v1 class=v></canvas><div id=h1 class=mu>悬停节点查看含义</div><div id=bars></div><canvas id=v2 class=v></canvas><div id=h2 class=mu>阵营宏观网络</div><h4>适应度排行（点击选中）</h4><div id=lb class=r></div></section>
+<section><label>指标 <select id=mt></select></label><canvas id=ch class=v></canvas><div id=bst class=mu></div><div id=lg></div></section>
+<section id=s2></section>
+<section><h4>种群操作</h4><div class=r id=gb></div><textarea id=ta placeholder="基因 JSON（导出后可保存，或粘贴后导入）"></textarea><div class=r><button id=ex>导出</button><button id=im>导入</button><button id=sv2>存入浏览器</button><button id=ld>读取存档</button></div></section></aside></main>
+<script>
+const $=i=>document.getElementById(i),M=Math.random,W=1000,H=640,RNG=420,RL=.7,DT=1/60,TR=13;let R=M;
+const sd=s=>{let a=s>>>0;return()=>{a=a+1831565813|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}},rn=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(6.283*R()),mut=(w,p,s)=>w.map(v=>R()<p?v+rn()*s:v);
+class NN{constructor(s,w){this.s=s;let n=0;for(let i=1;i<s.length;i++)n+=(s[i-1]+1)*s[i];this.w=w||Array.from({length:n},()=>rn()*.4);this.a=s.map(x=>Array(x).fill(0))}
+run(x){const a=this.a,w=this.w;a[0]=x;let k=0;for(let l=1;l<this.s.length;l++){const p=a[l-1],o=a[l];for(let j=0;j<o.length;j++){let v=0;for(let i=0;i<p.length;i++)v+=p[i]*w[k++];o[j]=Math.tanh(v+w[k++])}}return a[a.length-1]}
+train(x,y,lr){this.run(x);const s=this.s,a=this.a,w=this.w,off=[];let q=0;for(let l=1;l<s.length;l++){off[l]=q;q+=(s[l-1]+1)*s[l]}
+let d=a[s.length-1].map((o,j)=>(o-y[j])*(1-o*o));for(let l=s.length-1;l>=1;l--){const p=a[l-1],P=p.length,nd=l>1?Array(P).fill(0):0;
+for(let j=0;j<s[l];j++){const b=off[l]+j*(P+1),dj=d[j];for(let i=0;i<P;i++){if(l>1)nd[i]+=dj*w[b+i];w[b+i]-=lr*dj*p[i]}w[b+P]-=lr*dj}
+if(l>1)d=nd.map((v,i)=>v*(1-p[i]*p[i]))}}}
+const MEM=6,LAY=[36+MEM,24,16,4+MEM],ML=[9,8,4],OPP=['自博弈','脚本·初级','脚本·高级','名人堂联赛'],CT=['#e9a23b','#37b7c6','#b98cff'],NM=['琥珀','青','Claude'],SP=[.25,.5,1,2,4,8,16,32,64,256],MN=['经典','开阔','掩体阵'],PK=[[500,90,0],[500,550,1],[360,320,1],[640,320,0]];
+const MP=[[[460,250,80,140],[250,100,60,110],[690,100,60,110],[250,430,60,110],[690,430,60,110],[140,290,40,60],[820,290,40,60]],[[470,270,60,100]],[[300,140,50,50],[650,140,50,50],[300,450,50,50],[650,450,50,50],[470,290,60,60],[200,295,40,50],[760,295,40,50],[430,60,140,30],[430,550,140,30]]];
+const FK=['dmg','kill','aim','appr','rally','surv','ff','loot','dead','aimq','idle','hurt','spin'],FN=['伤害','击杀','瞄准','逼近','集结','存活','友伤','拾取','阵亡','对准度','发呆','受伤','转圈'],FW={dmg:1,kill:40,aim:1,appr:.01,rally:.02,surv:.05,ff:-1.2,loot:8,dead:-10,aimq:3,idle:-.5,hurt:-.25,spin:-4,win:25};
+const BL=[];{let o=0;for(let l=1;l<LAY.length;l++)for(let j=0;j<LAY[l];j++){BL.push([o,LAY[l-1]+1]);o+=LAY[l-1]+1}}const xo=(a,b)=>{const c=a.slice();for(const[o,n]of BL)if(R()<.5)for(let i=o;i<o+n;i++)c[i]=b[i];return c};
+const LI=[];for(let i=0;i<7;i++)LI.push('射线'+i+'近度','射线'+i+'类型');LI.push('敌方位sin','敌方位cos','敌距离','令·方位sin','令·方位cos','令·距离','令·攻击性','令·凝聚','血量','装填','速度','弹药','来弹sin','来弹cos','来弹近度','补给sin','补给cos','补给距离','补给类型','友军sin','友军cos','友军距离');for(let i=0;i<MEM;i++)LI.push('记忆'+i);
+const LO=['前进/后退','车身转向','炮塔转向','开火',...Array.from({length:MEM},(_,i)=>'记忆'+i)],MI=['己存活','敌存活','己血量','敌血量','己重心x','己重心y','敌重心x','敌重心y','时间'],MO=['集结点x','集结点y','攻击性','凝聚度'];
+const S={si:4,ac:0,pause:0,n:16,mr:.06,ms:.25,el:3,tk:3,cx:1,T:40,rays:0,ord:1,hud:1,hm:0,god:0,fz0:0,fz1:0,pos:0,gen:1,round:0,t:0,k:0,sel:null,mx:500,my:320,fire:0,seed:M()*1e6|0,fr:0,ff:0,rm:0,fl:0,cl:0,cp:1,opp:0,cur:0,pre:0,pr:0,prN:6,lr:.015,kr:1,rr:0,ad:1,cw:[]},keys={};
+const teams=[0,1].map(i=>({i,m:null,bm:null,bs:-1e9,r:[W/2,H/2],ag:0,co:0,kills:0,genes:[],ac:[],hof:[],ms:.25,pv:-1e9,ch:{f:-1e9,w:null}}));
+let OB=MP[0],tanks=[],bul=[],pk=[],pa=[],kf=[],hist=[],wins=[0,0],lg=[],id=0,tab=0;const hm=[new Float32Array(1600),new Float32Array(1600)];
+const cv=$('c'),g=cv.getContext('2d');cv.width=W;cv.height=H;
+const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},bg=mk(),fxc=mk(),fg=fxc.getContext('2d');
+const raw=t=>FK.reduce((s,k)=>s+FW[k]*t.c[k],0)+t.wb,fit=t=>t.af!=null?t.af:raw(t);
+function log(m){lg.push(m);if(lg.length>9)lg.shift();$('lg').textContent=lg.join('\n')}
+function terrain(){const x=bg.getContext('2d');x.fillStyle='#222c28';x.fillRect(0,0,W,H);for(let i=0;i<1500;i++){x.fillStyle='rgba('+(M()<.5?'255,255,255,':'0,0,0,')+(.02+M()*.04)+')';x.fillRect(M()*W,M()*H,2+M()*6,2+M()*6)}
+x.strokeStyle='#ffffff09';x.beginPath();for(let i=100;i<W;i+=100){x.moveTo(i,0);x.lineTo(i,H)}for(let i=100;i<H;i+=100){x.moveTo(0,i);x.lineTo(W,i)}x.stroke();
+for(let i=0;i<2;i++){x.fillStyle=CT[i]+'14';x.fillRect(i?W-150:0,0,150,H)}
+for(const[a,b,w,h]of OB){x.fillStyle='#0007';x.fillRect(a+6,b+9,w,h)}
+for(const[a,b,w,h]of OB){x.fillStyle='#868d93';x.fillRect(a,b,w,h);x.fillStyle='#b0b7bd';x.fillRect(a,b,w,3);x.fillRect(a,b,3,h);x.fillStyle='#0003';x.fillRect(a+w-3,b,3,h);x.fillRect(a,b+h-3,w,3);x.strokeStyle='#0004';x.strokeRect(a+7,b+7,w-14,h-14)}
+const gr=x.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.65);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000a');x.fillStyle=gr;x.fillRect(0,0,W,H)}
+function rb(ox,oy,dx,dy,x,y,w,h){let a=-1e9,b=1e9,u,v,q;
+if(dx*dx<1e-12){if(ox<x||ox>x+w)return 1e9}else{u=(x-ox)/dx;v=(x+w-ox)/dx;if(u>v){q=u;u=v;v=q}a=u;b=v}
+if(dy*dy<1e-12){if(oy<y||oy>y+h)return 1e9}else{u=(y-oy)/dy;v=(y+h-oy)/dy;if(u>v){q=u;u=v;v=q}if(u>a)a=u;if(v<b)b=v}
+return a>b||b<0?1e9:Math.max(a,0)}
+const rc=(ox,oy,dx,dy,cx,cy,r)=>{const fx=cx-ox,fy=cy-oy,p=fx*dx+fy*dy;if(p<0)return 1e9;const d2=fx*fx+fy*fy-p*p;return d2>r*r?1e9:p-Math.sqrt(r*r-d2)};
+const los=(t,o,d)=>{const dx=(o.x-t.x)/d,dy=(o.y-t.y)/d;for(const b of OB)if(rb(t.x,t.y,dx,dy,...b)<d)return 0;return 1};
+function fxp(x,y,n,c,sp,l,k){if(SP[S.si]>16)return;for(let i=0;i<n&&pa.length<500;i++){const a=M()*6.283,s=M()*sp;pa.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l,m:l,c,k})}}
+function add(T,x,y,a,w,sl){const t={id:++id,t:T.i,x,y,a,ta:a,hp:100,cd:0,sp:0,al:1,am:12,nn:new NN(LAY,w),rays:[],mem:Array(MEM).fill(0),pd:0,sh:0,ht:0,ds:0,hf:0,hu:0,wb:0,sl,c:{dmg:0,kill:0,aim:0,appr:0,rally:0,surv:0,ff:0,loot:0,dead:0,aimq:0,idle:0,hurt:0,spin:0}};tanks.push(t);return t}
+let clBusy=0,clLast=-999,clTank=null,clSm=null;
+function addCl(){const t=add({i:2},500,190,Math.PI/2,undefined,98);t.cl=1;t.ord={mode:'attack'};clTank=t;clLast=S.k-60;kf.push({a:2,b:2,s:'Claude 入场',f:S.fr})}
+async function clAsk(){const t=clTank;if(!t||!t.al||clBusy)return;clBusy=1;clLast=S.k;const f=x=>Math.round(x);
+try{clSm=clSm||await claude.use('sample');if(!clSm){log('Claude 接口不可用（需在 claude.ai 中打开）');S.cl=0;clTank.al=0;clBusy=0;sync();return}
+const en=tanks.filter(o=>o.al&&o!==t).map(o=>{const d=Math.hypot(o.x-t.x,o.y-t.y);return{id:o.id,team:NM[o.t],dx:f(o.x-t.x),dy:f(o.y-t.y),dist:f(d),hp:o.hp|0,visible:d<90||los(t,o,d)}}).sort((a,b)=>a.dist-b.dist).slice(0,6),
+ps=pk.filter(q=>!q.c).map(q=>({kind:q.k?'ammo':'repair',dx:f(q.x-t.x),dy:f(q.y-t.y)})),
+st={me:{x:f(t.x),y:f(t.y),heading:f(t.a*57.3),hp:f(t.hp),ammo:t.am},enemies:en,pickups:ps,lastOrder:t.ord},
+c=new AbortController(),to=setTimeout(()=>c.abort(),15000);
+const r=await clSm.json(`你是一辆独行坦克「Claude」，同时与琥珀、青两队所有坦克为敌（两队互相也敌对）。场地 1000x640，x 向右，y 向下，dx/dy 是敌人相对你的偏移。炮弹伤害 20，打尾部 ×1.8、打正面 ×0.6，你受到的伤害减半。掩体挡视线，visible 为 false 的敌人暂时打不到。弹药有限，可去补给点拾取。可选战术：attack 逼近开火；flank 绕侧翼；flee 后撤；hold 原地用炮塔扫射；loot 去补给点（血低拾修理，缺弹拾弹药）。只输出一个 JSON 对象：键 mode、target（要集火的敌人 id，可为 null）、say（不超过 12 个字的中文喊话）。当前态势：`+JSON.stringify(st),{modelTier:'quick',cache:false,signal:c.signal});clearTimeout(to);
+if(r&&r.mode&&clTank===t){t.ord={mode:r.mode,target:r.target};t.say=String(r.say||'').slice(0,24);t.sayT=S.fr;log('Claude：'+r.mode+' · '+t.say)}
+}catch(e){log('Claude 请求失败：'+(e.code||e.message));if(e.code=='rate_limited')clLast=S.k+600;if(e.code=='not_granted'){S.cl=0;if(clTank)clTank.al=0;sync()}}
+clBusy=0}
+function claudeAct(t){const k=t.ord||{},al=o=>o.al&&o!==t;let e=tanks.find(o=>o.id==k.target&&al(o)),d0=1e9;
+if(!e)for(const o of tanks)if(al(o)){const d=Math.hypot(o.x-t.x,o.y-t.y);if(d<d0){d0=d;e=o}}
+const nr=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=v=>Math.max(-1,Math.min(1,v)),m=k.mode;let gx=t.x,gy=t.y,mv=.9,an=0,ed=0,vis=0;
+if(e){ed=Math.hypot(e.x-t.x,e.y-t.y);an=Math.atan2(e.y-t.y,e.x-t.x);vis=ed<90||los(t,e,ed)}
+if(m=='attack'&&e){if(ed>200){gx=e.x;gy=e.y}else mv=0}
+else if(m=='flank'&&e){const a=an+Math.PI+1.1;gx=e.x+Math.cos(a)*190;gy=e.y+Math.sin(a)*190}
+else if(m=='flee'&&e){gx=t.x-Math.cos(an)*200;gy=t.y-Math.sin(an)*200}
+else if(m=='loot'){let b=null,bd=1e9;for(const q of pk)if(!q.c){const d=Math.hypot(q.x-t.x,q.y-t.y)-(q.k==(t.hp<70?0:1)?200:0);if(d<bd){bd=d;b=q}}if(b){gx=b.x;gy=b.y}else mv=0}
+else mv=0;
+let tn=0;if(mv){tn=cl(nr(Math.atan2(gy-t.y,gx-t.x)-t.a)*3);const dx=Math.cos(t.a),dy=Math.sin(t.a);let fd=70;for(const b of OB)fd=Math.min(fd,rb(t.x,t.y,dx,dy,...b));const bx=dx>0?(W-t.x)/dx:dx<0?-t.x/dx:1e9,by=dy>0?(H-t.y)/dy:dy<0?-t.y/dy:1e9;if(Math.min(fd,bx,by)<45){tn=1;mv=-.4}}
+const ta=e?nr(an-t.ta):0;return[mv,tn,cl(ta*5),e&&vis&&Math.abs(ta)<.08&&t.am>0?1:0]}
+function newRound(){bul=[];tanks=[];pa=[];clTank=null;if(S.rm&&$('mp')){const k=R()*MP.length|0;OB=MP[k];$('mp').value=k;terrain()}S.t=0;S.k=0;S.sel=null;ps();fg.clearRect(0,0,W,H);pk=PK.map(([x,y,k])=>({x,y,k,c:0}));
+teams.forEach(T=>{T.m=new NN(ML,S.round?mut(T.bm,.35,S.ms):T.bm.slice());T.kills=0;const rows=Math.ceil(S.n/3),fl=(S.round&1)^T.i;
+for(let i=0;i<S.n;i++){const r=i/3|0,c=i%3;add(T,fl?W-60-c*38:60+c*38,50+(r+.5)*(H-100)/rows,fl?Math.PI:0,T.genes[i],i)}});if(S.opp&&S.opp<3)tanks.forEach(t=>t.sc=t.t==1);if(S.opp==3&&teams[0].hof.length)tanks.forEach(t=>{if(t.t==1)t.nn=new NN(LAY,teams[0].hof[R()*teams[0].hof.length|0].slice())});if(S.cl)addCl();teams.forEach(macro)}
+function macro(T){const A=tanks.filter(t=>t.al&&t.t==T.i),B=tanks.filter(t=>t.al&&t.t!=T.i),n=Math.max(1,S.n);
+const cen=a=>a.length?[a.reduce((s,t)=>s+t.x,0)/a.length/W*2-1,a.reduce((s,t)=>s+t.y,0)/a.length/H*2-1]:[0,0],av=a=>a.length?a.reduce((s,t)=>s+t.hp,0)/a.length/100:0;
+const o=T.m.run([A.length/n,B.length/n,av(A),av(B),...cen(A),...cen(B),S.t/S.T]);T.r=[(o[0]*.5+.5)*W,(o[1]*.5+.5)*H];T.ag=o[2];T.co=o[3];tanks.forEach(t=>{if(t.t==T.i)t.pr=null})}
+function bot(t,lv){let e=null,ed=1e9;for(const o of tanks)if(o.al&&o.t!=t.t){const d=Math.hypot(o.x-t.x,o.y-t.y);if(d<ed){ed=d;e=o}}if(!e)return[0,0,0,0];
+const nr=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=v=>Math.max(-1,Math.min(1,v)),an=Math.atan2(e.y-t.y,e.x-t.x),ta=nr(an-t.ta),near=ed<(lv>1?250:150),vis=ed<90||los(t,e,ed),dx=Math.cos(t.a),dy=Math.sin(t.a);
+let mv=near?(lv>1?.4:0):.9,tn=cl(nr(an+(lv>1&&near?1.1:0)-t.a)*3),fd=70;for(const b of OB)fd=Math.min(fd,rb(t.x,t.y,dx,dy,...b));
+const bx=dx>0?(W-t.x)/dx:dx<0?-t.x/dx:1e9,by=dy>0?(H-t.y)/dy:dy<0?-t.y/dy:1e9;if(Math.min(fd,bx,by)<45){tn=t.id%2?1:-1;mv=-.4}
+return[mv,tn,cl(ta*(lv>1?5:2.5)),vis&&Math.abs(ta)<(lv>1?.07:.18)&&t.am>0?1:0]}
+function think(t){const T=teams[t.t],I=[];t.rays=[];
+for(let i=0;i<7;i++){const an=t.ta+(i-3)*.28,dx=Math.cos(an),dy=Math.sin(an);let k=0,d=Math.min(RNG,dx>0?(W-t.x)/dx:dx<0?-t.x/dx:1e9,dy>0?(H-t.y)/dy:dy<0?-t.y/dy:1e9);
+for(const o of OB){const r=rb(t.x,t.y,dx,dy,...o);if(r<d){d=r;k=0}}
+for(const o of tanks)if(o.al&&o!==t){const r=rc(t.x,t.y,dx,dy,o.x,o.y,TR);if(r<d){d=r;k=o.t==t.t?-1:1}}
+I.push(1-d/RNG,k);t.rays.push([an,d,k])}
+if(t.rays[3][2]>0)t.c.aim+=DT;
+let e=null,ed=1e9;for(const o of tanks)if(o.al&&o.t!=t.t){const d=Math.hypot(o.x-t.x,o.y-t.y);if(d<ed&&d<620&&(d<90||los(t,o,d))){ed=d;e=o}}
+if(e){const a=Math.atan2(e.y-t.y,e.x-t.x)-t.ta;I.push(Math.sin(a),Math.cos(a),Math.min(1,ed/600));if(ed<500)t.c.aimq+=DT*Math.max(0,Math.cos(a)-.8)/.2;if(t.pd>0)t.c.appr+=t.pd-ed;t.pd=ed}else{I.push(0,0,1);t.pd=0}
+const rx=T.r[0]-t.x,ry=T.r[1]-t.y,ra=Math.atan2(ry,rx)-t.a,rd=Math.hypot(rx,ry);
+I.push(Math.sin(ra),Math.cos(ra),Math.min(1,rd/600),T.ag,T.co);if(t.pr!=null)t.c.rally+=t.pr-rd;t.pr=rd;t.c.surv+=DT;
+I.push(t.hp/100,1-Math.min(1,t.cd/RL),t.sp/95,t.am/12);
+let b=null,bd=250;for(const u of bul)if(u.t!=t.t){const d=Math.hypot(u.x-t.x,u.y-t.y);if(d<bd){bd=d;b=u}}
+if(b){const a=Math.atan2(b.y-t.y,b.x-t.x)-t.a;I.push(Math.sin(a),Math.cos(a),1-bd/250)}else I.push(0,0,0);
+let p=null,pd=1e9;for(const q of pk)if(!q.c){const d=Math.hypot(q.x-t.x,q.y-t.y);if(d<pd){pd=d;p=q}}
+if(p){const a=Math.atan2(p.y-t.y,p.x-t.x)-t.a;I.push(Math.sin(a),Math.cos(a),Math.min(1,pd/600),p.k?-1:1)}else I.push(0,0,1,0);
+let al=null,ad=1e9;for(const o of tanks)if(o.al&&o.t==t.t&&o!==t){const d=Math.hypot(o.x-t.x,o.y-t.y);if(d<ad){ad=d;al=o}}
+if(al){const a=Math.atan2(al.y-t.y,al.x-t.x)-t.a;I.push(Math.sin(a),Math.cos(a),Math.min(1,ad/300))}else I.push(0,0,1);
+t.X=[...I,...t.mem];const o=t.nn.run(t.X);t.mem=o.slice(4);return o}
+function stepTank(t){let o=t.cl?claudeAct(t):think(t);if(!t.cl&&(S.pre||t.sc)){const b=bot(t,t.sc?S.opp:2);if(S.pre){t.nn.train(t.X,[b[0],b[1],b[2],b[3]?1:-1,...Array(MEM).fill(0)],S.lr);b[1]+=rn()*.5}o=b}
+let mv=o[0],tn=o[1],tt=o[2],fr=o[3]>.3;
+if(t.hu){mv=(keys.w?1:0)-(keys.s?1:0);tn=(keys.d?1:0)-(keys.a?1:0);const da=Math.atan2(S.my-t.y,S.mx-t.x)-t.ta;tt=Math.max(-1,Math.min(1,Math.atan2(Math.sin(da),Math.cos(da))*4));fr=keys[' ']||S.fire}
+t.a+=tn*2.4*DT;t.ta+=tt*3.6*DT;t.sp=mv>0?mv*95:mv*55;t.x+=Math.cos(t.a)*t.sp*DT;t.y+=Math.sin(t.a)*t.sp*DT;t.ds+=Math.abs(t.sp)*DT;if(Math.abs(t.sp)<8)t.c.idle+=DT;if(S.k%90==0){const tr=t.ds-(t.d0||0),dp=Math.hypot(t.x-(t.x0||t.x),t.y-(t.y0||t.y));if(tr>60&&dp<.3*tr)t.c.spin++;t.d0=t.ds;t.x0=t.x;t.y0=t.y}t.cd-=DT;
+for(const q of pk)if(!q.c&&Math.hypot(q.x-t.x,q.y-t.y)<20){if(q.k==0&&t.hp<100){t.hp=Math.min(100,t.hp+40)}else if(q.k==1&&t.am<12){t.am=Math.min(12,t.am+8)}else continue;q.c=15;t.c.loot++}
+if(fr&&t.cd<=0&&t.am>0){t.cd=RL;t.am--;t.sh++;const cx=Math.cos(t.ta),cy=Math.sin(t.ta);fxp(t.x+cx*20,t.y+cy*20,5,'#fff1a8',90,.15,0);bul.push({x:t.x+cx*18,y:t.y+cy*18,vx:cx*440,vy:cy*440,l:1.3,t:t.t,o:t})}}
+function collide(t){t.x=Math.max(TR,Math.min(W-TR,t.x));t.y=Math.max(TR,Math.min(H-TR,t.y));
+for(const[x,y,w,h]of OB){const cx=Math.max(x,Math.min(t.x,x+w)),cy=Math.max(y,Math.min(t.y,y+h)),dx=t.x-cx,dy=t.y-cy,d=Math.hypot(dx,dy);if(d<TR){if(d>1e-6){t.x+=dx/d*(TR-d);t.y+=dy/d*(TR-d)}else t.x+=TR}}
+for(const o of tanks)if(o.al&&o!==t){const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy);if(d<TR*2&&d>1e-6){const p=(TR*2-d)/2;t.x+=dx/d*p;t.y+=dy/d*p}}}
+function boom(t){fxp(t.x,t.y,28,'#ffb347',150,.7,0);fxp(t.x,t.y,8,'#fff',80,.3,0);fxp(t.x,t.y,6,'#889',30,1.4,1);const gr=fg.createRadialGradient(t.x,t.y,2,t.x,t.y,28);gr.addColorStop(0,'#000c');gr.addColorStop(1,'#0000');fg.fillStyle=gr;fg.fillRect(t.x-28,t.y-28,56,56);tnk(fg,t,'#34393c',1)}
+function stepBul(){for(const u of bul){u.x+=u.vx*DT;u.y+=u.vy*DT;u.l-=DT;
+if(u.x<0||u.x>W||u.y<0||u.y>H||OB.some(([x,y,w,h])=>u.x>x&&u.x<x+w&&u.y>y&&u.y<y+h)){u.l=0;fxp(u.x,u.y,5,'#ccc',60,.3,0);continue}
+for(const t of tanks)if(t.al&&t!==u.o&&(S.ff||t.t!=u.t)&&Math.hypot(t.x-u.x,t.y-u.y)<TR+2){u.l=0;const f=t.t==u.t,d=(u.vx*Math.cos(t.a)+u.vy*Math.sin(t.a))/440,dm=20*(d>.5?1.8:d<-.5?.6:1)*(t.cl?.5:1),o=u.o;
+if(!(S.god&&t===S.sel))t.hp-=dm;t.c.hurt+=dm;t.hf=.12;fxp(u.x,u.y,6,'#ffd27a',110,.3,0);if(f)o.c.ff+=dm;else{o.c.dmg+=dm;o.ht++}
+if(t.hp<=0){t.al=0;t.c.dead=1;if(!f){o.c.kill++;if(teams[u.t])teams[u.t].kills++}kf.push({a:u.t,b:t.t,s:'#'+o.id+(f?' 误伤 ':' 击毁 ')+'#'+t.id,f:S.fr});boom(t)}break}}
+bul=bul.filter(u=>u.l>0)}
+function mix(T,ts){ts.sort((a,b)=>fit(b)-fit(a));if(S['fz'+T.i]||S.pre||(S.opp&&T.i)){T.genes=ts.slice().sort((a,b)=>a.sl-b.sl).map(t=>t.nn.w.slice());return}
+const nx=[],pick=()=>{let b=null;for(let k=0;k<S.tk;k++){const c=ts[R()*ts.length|0];if(!b||fit(c)>fit(b))b=c}return b};
+for(let i=0;i<S.n;i++){if(i<S.el&&ts[i]){nx.push(ts[i].nn.w.slice());continue}if(!ts.length){nx.push(new NN(LAY).w);continue}
+const A=pick(),B=S.cx?pick():A;nx.push(mut(S.cx?xo(A.nn.w,B.nn.w):A.nn.w,S.mr,(S.ad?T.ms:S.ms)*(R()<.1?3:1)))}T.genes=nx}
+function endRound(){const hp=[0,1].map(i=>tanks.reduce((s,t)=>s+(t.al&&t.t==i?t.hp:0),0)),w=hp[0]>hp[1]?0:hp[0]<hp[1]?1:-1,m={fit:[],best:[],acc:[],kd:[],div:[],surv:[],ff:[],w};if(w>=0)wins[w]++;
+teams.forEach(T=>tanks.filter(t=>t.t==T.i).forEach(t=>{if(w==T.i)t.wb=FW.win;T.ac[t.sl]=(T.ac[t.sl]||0)+raw(t)}));S.round++;
+if(++S.rr<S.kr&&!S.pre){newRound();return}
+teams.forEach(T=>{tanks.filter(t=>t.t==T.i).forEach(t=>t.af=T.ac[t.sl]/S.rr);T.ac=[]});S.rr=0;
+teams.forEach(T=>{const ts=tanks.filter(t=>t.t==T.i),n=Math.max(1,ts.length);if(w==T.i)ts.forEach(t=>t.wb=FW.win);
+const F=ts.map(fit),sm=f=>ts.reduce((s,t)=>s+f(t),0),dead=ts.filter(t=>!t.al).length,L=ts[0]?ts[0].nn.w.length:0;let dv=0;
+for(let j=0;j<L;j+=3){let mu=0,q=0;ts.forEach(t=>mu+=t.nn.w[j]);mu/=n;ts.forEach(t=>q+=(t.nn.w[j]-mu)**2);dv+=Math.sqrt(q/n)}
+m.fit.push(sm(fit)/n);m.best.push(Math.max(0,...F));m.acc.push(sm(t=>t.ht)/Math.max(1,sm(t=>t.sh)));m.kd.push(sm(t=>t.c.kill)/Math.max(1,dead));m.div.push(L?dv/(L/3):0);m.surv.push(sm(t=>t.c.surv)/n);m.ff.push(sm(t=>t.c.ff));
+const bi=F.indexOf(Math.max(...F));if(ts[bi]&&F[bi]>T.ch.f)T.ch={f:F[bi],w:ts[bi].nn.w.slice()};if(ts[bi]){T.hof.push(ts[bi].nn.w.slice());if(T.hof.length>40)T.hof.shift()}
+const sc=(w==T.i?100:0)+(hp[T.i]-hp[1-T.i])/Math.max(1,S.n*100)*60+T.kills*3;if(sc>=T.bs){T.bs=sc;T.bm=T.m.w.slice()}else T.bs-=4;const tp=F.slice().sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0)/3;T.ms=Math.max(.03,Math.min(.6,T.ms*(tp>T.pv?1.08:.93)));T.pv=tp;mix(T,ts)});
+hist.push(m);if(hist.length>300)hist.shift();log('第'+S.gen+'代：'+(w<0?'平局':NM[w]+'胜')+'  适应度 '+m.fit.map(v=>v.toFixed(0)).join(' / ')+'  命中率 '+m.acc.map(v=>(v*100).toFixed(0)+'%').join(' / '));
+S.gen++;
+if(S.pre){if(++S.pr>=S.prN){S.pre=0;S.opp=1;S.cur=1;S.cw=[];log('预训练完成 → 对战'+OPP[1]+'（自动课程）')}else log('预训练 '+S.pr+'/'+S.prN)}
+else if(S.opp){S.cw.push(w==0?1:0);if(S.cw.length>6)S.cw.shift();if(S.cur&&S.cw.length>=6&&S.cw.reduce((a,b)=>a+b)>=5){S.cw=[];if(S.opp<3)S.opp++;else{S.opp=0;teams[1].genes=teams[0].genes.map(x=>mut(x,.2,.2));teams[1].bm=teams[0].bm.slice()}log('课程升级 → '+OPP[S.opp])}}
+sync();if(S.gen%3==0)save();newRound()}
+function tick(){S.t+=DT;const k=S.k=Math.round(S.t/DT);if(k%30==0)teams.forEach(macro);if(S.cl&&!clBusy&&clTank&&clTank.al&&k-clLast>=90)clAsk();pk.forEach(q=>q.c=Math.max(0,q.c-DT));
+for(const t of tanks)if(t.al){stepTank(t);if(t.hf>0)t.hf-=DT}
+for(const t of tanks)if(t.al){collide(t);if(k%4==0&&t.sp){const s=Math.sin(t.a)*8,c=Math.cos(t.a)*8;fg.fillStyle='#0000002e';fg.fillRect(t.x-s-1,t.y+c-1,2,2);fg.fillRect(t.x+s-1,t.y-c-1,2,2)}if(k%5==0&&t.t<2)hm[t.t][(t.y/20|0)*50+(t.x/20|0)]++;if(t.hp<45&&k%6==0)fxp(t.x,t.y,1,'#9aa5ac',14,1.1,1)}
+stepBul();const a=[0,1].map(i=>tanks.filter(t=>t.al&&t.t==i).length);if(!a[0]||!a[1]||S.t>=S.T)endRound()}
+function tnk(x,t,c,wr){x.save();x.translate(t.x+(wr?0:3),t.y+(wr?0:4));x.rotate(t.a);if(!wr){x.fillStyle='#0005';x.fillRect(-14,-11,28,22)}x.restore();
+x.save();x.translate(t.x,t.y);x.rotate(t.a);x.fillStyle='#1b1f22';x.fillRect(-14,-11,28,5);x.fillRect(-14,6,28,5);x.fillStyle=c;x.fillRect(-12,-7,24,14);x.fillStyle='#fff3';x.fillRect(-12,-7,24,3);x.fillStyle='#0003';x.fillRect(-12,4,24,3);x.fillRect(-12,-7,4,14);x.restore();
+x.save();x.translate(t.x,t.y);x.rotate(t.ta);x.fillStyle='#22282c';x.fillRect(2,-2,17,4);x.fillStyle=c;x.beginPath();x.arc(0,0,6.5,0,7);x.fill();x.strokeStyle='#0007';x.stroke();x.fillStyle='#fff5';x.beginPath();x.arc(-1.5,-1.5,2.5,0,7);x.fill();x.restore()}
+function draw(){S.fr++;if(S.fl&&S.sel&&S.sel.al){cam.x+=(S.sel.x-cam.x)*.15;cam.y+=(S.sel.y-cam.y)*.15;clampCam()}g.clearRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.scale(cam.z,cam.z);g.translate(-cam.x,-cam.y);g.drawImage(bg,0,0);g.drawImage(fxc,0,0);
+if(S.hm){let mx=1;for(const h of hm)for(const v of h)if(v>mx)mx=v;for(let i=0;i<2;i++){g.fillStyle=CT[i];for(let j=0;j<1600;j++){const v=hm[i][j];if(v>0){g.globalAlpha=Math.min(.6,v/mx*1.2);g.fillRect(j%50*20,(j/50|0)*20,20,20)}}}g.globalAlpha=1}
+for(const q of pk){g.globalAlpha=q.c?.25:1;g.fillStyle=q.k?'#e9c23b':'#4cd27a';g.strokeStyle='#fff6';g.beginPath();g.arc(q.x,q.y,11,0,7);g.fill();g.stroke();g.fillStyle='#10161a';if(q.k){g.fillRect(q.x-4,q.y-5,3,10);g.fillRect(q.x+1,q.y-5,3,10)}else{g.fillRect(q.x-1.5,q.y-6,3,12);g.fillRect(q.x-6,q.y-1.5,12,3)}g.globalAlpha=1}
+for(const t of tanks)if(t.al&&(S.rays||t===S.sel))for(const[a,d,k]of t.rays){g.strokeStyle=k>0?'#ff5252':k<0?'#69f0ae':'#ffffff30';g.beginPath();g.moveTo(t.x,t.y);g.lineTo(t.x+Math.cos(a)*d,t.y+Math.sin(a)*d);g.stroke()}
+if(S.ord)teams.forEach(T=>{g.strokeStyle=CT[T.i];g.setLineDash([4,4]);g.beginPath();g.arc(T.r[0],T.r[1],14,0,7);g.moveTo(T.r[0]-20,T.r[1]);g.lineTo(T.r[0]+20,T.r[1]);g.moveTo(T.r[0],T.r[1]-20);g.lineTo(T.r[0],T.r[1]+20);g.stroke();g.setLineDash([])});
+for(const t of tanks)if(t.al){tnk(g,t,CT[t.t]);if(t.hf>0){g.globalAlpha=t.hf/.12*.8;g.fillStyle='#fff';g.beginPath();g.arc(t.x,t.y,13,0,7);g.fill();g.globalAlpha=1}
+if(S.hud){g.fillStyle='#000a';g.fillRect(t.x-12,t.y-22,24,3);g.fillStyle=t.hp>50?'#69f0ae':t.hp>25?'#ffd54f':'#ff5252';g.fillRect(t.x-12,t.y-22,24*t.hp/100,3)}
+if(t===S.sel){g.strokeStyle=t.hu?'#ffeb3b':'#fff';g.setLineDash([3,3]);g.beginPath();g.arc(t.x,t.y,21,0,7);g.stroke();g.setLineDash([])}}
+if(clTank&&clTank.al){g.strokeStyle='#b98cff';g.beginPath();g.arc(clTank.x,clTank.y,19,0,7);g.stroke();const s=clBusy?'思考中…':clTank.say&&S.fr-clTank.sayT<420?clTank.say:'';if(s){g.font='12px system-ui';const w=g.measureText(s).width+12;g.fillStyle='#000c';g.fillRect(clTank.x-w/2,clTank.y-48,w,18);g.fillStyle='#d8b8ff';g.textAlign='center';g.fillText(s,clTank.x,clTank.y-35);g.textAlign='left'}}
+g.lineWidth=2;for(const u of bul){g.strokeStyle='#fff5c0';g.beginPath();g.moveTo(u.x,u.y);g.lineTo(u.x-u.vx*.02,u.y-u.vy*.02);g.stroke()}g.lineWidth=1;
+pa=pa.filter(p=>(p.l-=1/60)>0);for(const p of pa){const a=p.l/p.m;p.x+=p.vx/60;p.y+=p.vy/60;p.vx*=.95;p.vy*=.95;g.globalAlpha=p.k?a*.5:a;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.k?4+(1-a)*7:1+a*2,0,7);g.fill()}g.globalAlpha=1;
+g.restore();const hp=[0,1].map(i=>tanks.reduce((s,t)=>s+(t.al&&t.t==i?t.hp:0),0)),tt=Math.max(1,hp[0]+hp[1]),bw=360,bx=W/2-bw/2,al=[0,1].map(i=>tanks.filter(t=>t.al&&t.t==i).length);
+g.fillStyle='#000a';g.fillRect(bx-3,8,bw+6,14);g.fillStyle=CT[0];g.fillRect(bx,11,bw*hp[0]/tt,8);g.fillStyle=CT[1];g.fillRect(bx+bw*hp[0]/tt,11,bw*hp[1]/tt,8);
+g.font='600 14px system-ui';g.textAlign='right';g.fillStyle=CT[0];g.fillText(al[0],bx-10,21);g.textAlign='left';g.fillStyle=CT[1];g.fillText(al[1],bx+bw+10,21);
+kf=kf.filter(k=>S.fr-k.f<360);g.font='12px system-ui';g.textAlign='right';kf.slice(-5).forEach((k,i)=>{g.globalAlpha=Math.min(1,(360-S.fr+k.f)/60);g.fillStyle=CT[k.a];g.fillText(k.s,W-12,22+i*16)});g.globalAlpha=1;g.textAlign='left';
+if(S.pos){const x=(S.mx-cam.x)*cam.z+W/2,y=(S.my-cam.y)*cam.z+H/2;g.strokeStyle='#ffeb3b';g.beginPath();g.arc(x,y,9,0,7);g.moveTo(x-14,y);g.lineTo(x+14,y);g.moveTo(x,y-14);g.lineTo(x,y+14);g.stroke()}}
+function viz(c,nn,li,lo){const x=c.getContext('2d'),s=nn.s;c.width=300;c.height=190;
+const nd=s.map((n,l)=>Array.from({length:n},(_,i)=>({l,i,x:22+l*(256/(s.length-1)),y:(i+.5)*190/n})));let k=0;
+for(let l=1;l<s.length;l++)for(let j=0;j<s[l];j++){for(let i=0;i<s[l-1];i++){const w=nn.w[k++];if(Math.abs(w)>.5){const al=Math.min(.7,Math.abs(w)/3);x.strokeStyle=w>0?'rgba(80,200,120,'+al+')':'rgba(240,100,80,'+al+')';x.beginPath();x.moveTo(nd[l-1][i].x,nd[l-1][i].y);x.lineTo(nd[l][j].x,nd[l][j].y);x.stroke()}}k++}
+nd.forEach((L,l)=>L.forEach(q=>{const v=nn.a[l][q.i]||0;x.fillStyle=v>0?'rgba(255,200,60,'+(.2+.8*Math.min(1,v))+')':'rgba(80,160,255,'+(.2+.8*Math.min(1,-v))+')';x.strokeStyle='#8a949d';x.beginPath();x.arc(q.x,q.y,l?5:3,0,7);x.fill();x.stroke()}));c._n=nd.flat();c._z=nn;c._b=[li,lo]}
+function hov(c,h){c.onmousemove=e=>{if(!c._n)return;const r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*300/r.width,my=(e.clientY-r.top)*190/r.height,q=c._n.find(n=>Math.hypot(n.x-mx,n.y-my)<6);
+if(q)h.textContent=(q.l==0?c._b[0][q.i]:q.l==c._z.s.length-1?c._b[1][q.i]:'隐藏层'+q.l+'-'+q.i)+' = '+(c._z.a[q.l][q.i]||0).toFixed(3)}}
+function chart(){const c=$('ch'),x=c.getContext('2d'),K=$('mt').value,mu=getComputedStyle(document.documentElement).getPropertyValue('--mu'),n=hist.length;c.width=300;c.height=130;x.fillStyle=mu;x.font='10px system-ui';
+if(n<2){x.fillText('等待至少 2 代数据…',8,20);return}
+const V=K=='wr'?hist.map((_,k)=>{const s=hist.slice(Math.max(0,k-9),k+1);return[0,1].map(i=>s.filter(h=>h.w==i).length/s.length)}):hist.map(h=>[h[K][0],h[K][1]]),f=V.flat(),mx=Math.max(...f),mn=Math.min(0,...f),sp=mx-mn||1;
+[0,1].forEach(i=>{x.strokeStyle=CT[i];x.lineWidth=1.5;x.beginPath();V.forEach((v,k)=>{const px=8+k/(n-1)*284,py=112-(v[i]-mn)/sp*92;k?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});
+hist.forEach((h,k)=>{if(h.w>=0){x.fillStyle=CT[h.w];x.fillRect(8+k/(n-1)*284-1,118,2,8)}});x.fillStyle=mu;x.fillText(mx.toFixed(2),8,12);x.fillText(mn.toFixed(2),8,108)}
+const bar=(n,v,m,c)=>'<div class=b><span>'+n+'</span><i><u style="width:'+Math.min(100,Math.abs(v)/m*100)+'%;background:'+c+'"></u></i><em>'+v.toFixed(1)+'</em></div>';
+function ui(){const t=S.sel,a=[0,1].map(i=>tanks.filter(q=>q.al&&q.t==i).length);
+$('st').innerHTML='第 <b>'+S.gen+'</b> 代 · <b>'+S.t.toFixed(1)+'</b>/'+S.T+'s · <span style="color:'+CT[0]+'">琥珀 '+a[0]+'</span> : <span style="color:'+CT[1]+'">青 '+a[1]+'</span> · 胜场 '+wins[0]+':'+wins[1]+' · 种子 '+S.seed+' · '+MN[$('mp')?$('mp').selectedIndex:0]+' · <b>'+(S.pre?'预训练 '+S.pr+'/'+S.prN:S.opp?'对战'+OPP[S.opp]+(S.cur?'（课程）':''):'自博弈')+'</b>';
+$('sv').textContent=SP[S.si]+'×';if(t&&!t.al&&S.pos)ps();
+if(tab==0){const r=t||tanks.find(q=>q.al);$('si').textContent=t?'#'+t.id+' '+NM[t.t]+' 血量 '+Math.max(0,t.hp|0)+' 弹药 '+t.am+' 命中 '+t.ht+'/'+t.sh+' 里程 '+(t.ds|0)+(t.hu?' [接管中]':'')+(t.al?'':' [已阵亡]'):'未选中坦克，显示任一存活坦克';
+if(r){viz($('v1'),r.nn,LI,LO);const o=r.nn.a[3],v=FK.map(k=>FW[k]*r.c[k]),m=Math.max(30,...v.map(Math.abs));$('bars').innerHTML='<h4>输出</h4>'+LO.map((n,i)=>bar(n,o[i],1,o[i]>=0?'var(--ac)':'#6aa7ff')).join('')+'<h4>适应度构成 = '+fit(r).toFixed(1)+'</h4>'+FK.map((k,i)=>bar(FN[i],v[i],m,v[i]>=0?'#4cd27a':'#ff6b5a')).join('')}
+viz($('v2'),teams[t&&t.t<2?t.t:0].m,MI,MO);$('lb').innerHTML=[...tanks].sort((x,y)=>fit(y)-fit(x)).slice(0,8).map(q=>'<button data-i='+q.id+' style="border-left:4px solid '+CT[q.t]+(q.al?'':';opacity:.5')+'">#'+q.id+' '+fit(q).toFixed(0)+'</button>').join('')}
+if(tab==1)$('bst').textContent='历史最强个体适应度：琥珀 '+(teams[0].ch.f>-1e8?teams[0].ch.f.toFixed(1):'-')+' · 青 '+(teams[1].ch.f>-1e8?teams[1].ch.f.toFixed(1):'-')}
+function ps(){tanks.forEach(t=>t.hu=0);S.pos=0;$('ps').textContent='接管选中'}
+function sel(t){S.sel=t;ps();ui()}
+const ser=()=>{const r=n=>n.map(v=>+v.toFixed(3));return JSON.stringify({gen:S.gen,fw:FW,teams:teams.map(T=>({g:tanks.filter(t=>t.t==T.i).map(t=>r(t.nn.w)),m:r(T.bm)}))})};
+function load(s){const d=JSON.parse(s);if(d.teams[0].g[0].length!=BL.reduce((a,b)=>a+b[1],0))throw Error('网络结构不兼容');d.teams.forEach((q,i)=>{teams[i].genes=q.g;teams[i].bm=q.m});S.gen=d.gen||S.gen;Object.assign(FW,d.fw||{});S.round=0;newRound()}
+function save(){try{localStorage.setItem('tank-lab',ser())}catch(e){}}
+function reseed(){R=sd(S.seed);teams.forEach(T=>{T.bm=new NN(ML).w;T.bs=-1e9;T.genes=[];T.ac=[];T.hof=[];T.ms=S.ms;T.pv=-1e9;T.ch={f:-1e9,w:null}});S.gen=1;S.rr=0;S.pr=0;S.cw=[];S.round=0;hist=[];wins=[0,0];hm.forEach(h=>h.fill(0));lg=[];$('lg').textContent='';newRound()}
+const cam={z:1,x:W/2,y:H/2},clampCam=()=>{const hx=W/2/cam.z,hy=H/2/cam.z;cam.x=Math.max(hx,Math.min(W-hx,cam.x));cam.y=Math.max(hy,Math.min(H-hy,cam.y))};
+const pt=e=>{const r=cv.getBoundingClientRect();return[((e.clientX-r.left)*W/r.width-W/2)/cam.z+cam.x,((e.clientY-r.top)*H/r.height-H/2)/cam.z+cam.y]};
+cv.onwheel=e=>{e.preventDefault();const[wx,wy]=pt(e),z=Math.max(1,Math.min(5,cam.z*(e.deltaY<0?1.15:.87)));cam.x=wx-(wx-cam.x)*cam.z/z;cam.y=wy-(wy-cam.y)*cam.z/z;cam.z=z;clampCam()};cv.oncontextmenu=e=>e.preventDefault();cv.ondblclick=()=>{cam.z=1;cam.x=W/2;cam.y=H/2};
+cv.onpointerdown=e=>{if(e.button==2||e.shiftKey){pn=[e.clientX,e.clientY];return}const[x,y]=pt(e);if(S.pos){S.fire=1;return}let b=null,bd=24;for(const t of tanks)if(t.al){const d=Math.hypot(t.x-x,t.y-y);if(d<bd){bd=d;b=t}}sel(b)};let pn=null;cv.onpointermove=e=>{if(pn){const r=cv.getBoundingClientRect();cam.x-=(e.clientX-pn[0])*W/r.width/cam.z;cam.y-=(e.clientY-pn[1])*H/r.height/cam.z;pn=[e.clientX,e.clientY];clampCam()}[S.mx,S.my]=pt(e)};onpointerup=()=>{S.fire=0;pn=null};
+onkeydown=e=>{if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();keys[k]=1;if(k==' ')e.preventDefault();if(k=='p')$('bp').click();if(k=='n')$('bn').click()};onkeyup=e=>keys[e.key.toLowerCase()]=0;
+const secs=document.querySelectorAll('section');['大脑','进化','实验','基因'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{tab=i;[...$('nv').children].forEach((x,j)=>{x.className=j==i?'on':'';secs[j].className=j==i?'on':''});ui();chart()};$('nv').append(b)});$('sp').oninput=e=>S.si=+e.target.value;
+$('mt').innerHTML=[['fit','平均适应度'],['best','最佳适应度'],['acc','命中率'],['kd','击杀/阵亡'],['div','基因多样性'],['surv','平均存活 s'],['ff','友伤总量'],['wr','近10代胜率']].map(([k,n])=>'<option value='+k+'>'+n+'</option>').join('');$('mt').onchange=chart;
+const E=$('s2'),TG=[];E.innerHTML='<label>随机种子 <input id=sd type=number style="width:110px"> <button id=sa>应用并重开</button></label><label>对手 <select id=op>'+OPP.map((n,i)=>'<option value='+i+'>'+n+'</option>').join('')+'</select></label><label>地图 <select id=mp>'+MN.map((n,i)=>'<option value='+i+'>'+n+'</option>').join('')+'</select></label><div id=sls></div><div id=tgs></div><h4>适应度权重（奖励塑形，实时生效）</h4><div id=fw></div><div class=r><button id=hc>清除热力图</button></div>';
+$('sd').value=S.seed;$('sa').onclick=()=>{S.seed=+$('sd').value|0;reseed()};$('mp').onchange=e=>{OB=MP[+e.target.value];terrain();newRound()};
+[['每队坦克数（下一代生效）','n',4,64,1],['回合时长 s','T',10,120,5],['精英保留数','el',0,6,1],['锦标赛规模','tk',1,6,1],['变异率','mr',0,.5,.01],['变异幅度（自适应时为初值）','ms',0,1,.01],['每代评估局数 K','kr',1,4,1],['模仿学习率','lr',.002,.05,.001]].forEach(([n,k,a,b,s])=>{const l=document.createElement('label');l.innerHTML=n+' <b>'+S[k]+'</b><input type=range min='+a+' max='+b+' step='+s+' value='+S[k]+'>';l.lastChild.oninput=e=>{S[k]=+e.target.value;l.firstElementChild.textContent=S[k]};$('sls').append(l)});
+[['全部射线','rays'],['集结点','ord'],['血条','hud'],['热力图','hm'],['交叉','cx'],['冻结琥珀','fz0'],['冻结青','fz1'],['选中上帝模式','god'],['预训练·模仿教师','pre'],['自动课程','cur'],['自适应变异','ad'],['友军伤害','ff'],['随机地图','rm'],['跟随选中','fl'],['Claude 独行坦克','cl'],['Claude 思考时暂停','cp']].forEach(([n,k])=>{const l=document.createElement('label');l.className='t';l.innerHTML='<input type=checkbox> '+n;l.firstChild.checked=!!S[k];l.firstChild.onchange=e=>{S[k]=e.target.checked?1:0;if(k=='cl'){if(S.cl){if(!clTank||!clTank.al)addCl();clAsk()}else if(clTank){clTank.al=0;clTank=null}}};TG.push(k);$('tgs').append(l)});
+$('fw').innerHTML=[...FK,'win'].map((k,i)=>'<label>'+(FN[i]||'胜利')+'<input type=number step=any value='+FW[k]+' data-k='+k+'></label>').join('');$('fw').oninput=e=>FW[e.target.dataset.k]=+e.target.value||0;$('hc').onclick=()=>hm.forEach(h=>h.fill(0));
+function sync(){[...$('tgs').children].forEach((l,i)=>l.firstChild.checked=!!S[TG[i]]);$('op').value=S.opp}
+$('op').onchange=e=>{S.opp=+e.target.value;S.cw=[];if(S.opp)newRound();else cln(1,0)};
+$('au').onclick=()=>{S.pre=1;S.pr=0;S.opp=0;S.cur=0;S.si=8;$('sp').value=8;sync();newRound();log('开始：预训练 → 脚本课程 → 自博弈')};
+$('cb').onclick=()=>{const t=S.sel;if(!t)return;teams[t.t].genes=Array.from({length:S.n},(_,i)=>i?mut(t.nn.w,.1,.15):t.nn.w.slice());S.round=0;newRound();log('已将 #'+t.id+' 的大脑复制给全队')};
+$('eb').onclick=()=>{if(S.sel){$('ta').value=JSON.stringify(S.sel.nn.w.map(v=>+v.toFixed(3)));log('此脑已导出到「基因」页文本框')}};
+$('bp').onclick=()=>{S.pause^=1;$('bp').textContent=S.pause?'继续 (P)':'暂停 (P)'};$('bp').textContent='暂停 (P)';
+$('bs').onclick=()=>{S.pause=1;$('bp').textContent='继续 (P)';tick()};$('bn').onclick=()=>endRound();$('br').onclick=()=>{S.seed=M()*1e6|0;$('sd').value=S.seed;reseed()};
+[0,1].forEach(i=>$('a'+i).onclick=()=>{const b=tanks.filter(t=>t.t==i).sort((p,q)=>fit(q)-fit(p))[0];add(teams[i],i?W-90:90,60+R()*(H-120),i?Math.PI:0,b?mut(b.nn.w,.1,.2):undefined,99)});
+$('dl').onclick=()=>{if(S.sel){S.sel.al=0;ps()}};$('ps').onclick=()=>{const t=S.sel;if(!t||!t.al)return;const on=!t.hu;ps();if(on){t.hu=1;S.pos=1;$('ps').textContent='释放接管'}};$('lb').onpointerdown=e=>{const b=e.target.closest('button');if(b)sel(tanks.find(t=>t.id==b.dataset.i))};
+[['载入最强·琥珀',()=>chmp(0)],['载入最强·青',()=>chmp(1)],['琥珀←克隆青',()=>cln(0,1)],['青←克隆琥珀',()=>cln(1,0)]].forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;$('gb').append(b)});
+function chmp(i){const T=teams[i];if(!T.ch.w)return log('尚无冠军记录');T.genes=Array.from({length:S.n},(_,k)=>k?mut(T.ch.w,.15,.15):T.ch.w.slice());S.round=0;newRound();log(NM[i]+'方载入历史最强（适应度 '+T.ch.f.toFixed(0)+'）')}
+function cln(a,b){teams[a].genes=tanks.filter(t=>t.t==b).map(t=>t.nn.w.slice());teams[a].bm=teams[b].m.w.slice();S.round=0;newRound();log(NM[a]+'方已克隆'+NM[b]+'方的种群')}
+$('ex').onclick=()=>{$('ta').value=ser();log('已导出到文本框')};$('im').onclick=()=>{try{load($('ta').value);log('已导入')}catch(e){log('导入失败：'+e.message)}};$('sv2').onclick=()=>{save();log('已存入浏览器')};
+$('ld').onclick=()=>{try{load(localStorage.getItem('tank-lab'));log('已读取存档')}catch(e){log('没有可用存档')}};
+hov($('v1'),$('h1'));hov($('v2'),$('h2'));terrain();reseed();$('nv').children[0].click();let fc=0;
+function loop(){const t0=performance.now();if(!S.pause&&!(clBusy&&S.cp)){S.ac=Math.min(S.ac+SP[S.si],400);while(S.ac>=1&&performance.now()-t0<14){tick();S.ac--}}draw();if(fc++%6==0)ui();if(fc%30==0&&tab==1)chart();requestAnimationFrame(loop)}
+loop();
+</script></body></html>

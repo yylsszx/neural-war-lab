@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<title>神经战争实验室 · Neural War Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="两个单文件神经进化战争游戏：神经装甲（坦克进化实验场）与无尽军团（无尽实时神经战争）。每个单位都有自己的神经网络，在战斗中持续进化。">
+<style>
+:root{--tx:#e6ebef;--mu:#8b97a3;--ln:#2a343d;--c1:#e9a23b;--c2:#ffcd75}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:42px;background:radial-gradient(1100px 620px at 50% -8%,#16242e,#0a0e11 72%) fixed;color:var(--tx);font:15px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;padding:48px 20px;text-align:center}
+h1{margin:0;font-size:clamp(26px,5vw,40px);letter-spacing:.22em;text-indent:.22em}
+.sub{margin:12px 0 0;color:var(--mu);letter-spacing:.38em;text-indent:.38em;font-size:12px;text-transform:uppercase}
+.games{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;max-width:920px}
+a.card{display:block;flex:1 1 300px;max-width:430px;text-decoration:none;color:var(--tx);text-align:left;background:#10161cf2;border:1px solid var(--ln);border-radius:12px;padding:26px 26px 22px;transition:transform .18s,border-color .18s}
+a.card:hover{transform:translateY(-4px)}
+a.card:nth-child(1):hover{border-color:var(--c1)}
+a.card:nth-child(2):hover{border-color:var(--c2)}
+.card h2{margin:0;font-size:21px;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.card .en{color:var(--mu);font-size:11px;letter-spacing:.16em}
+.card p{margin:12px 0 14px;color:#aeb9c2;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:11px;color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:2px 9px}
+.go{margin-top:18px;font-size:13px;font-weight:600}
+a.card:nth-child(1) .go{color:var(--c1)}
+a.card:nth-child(2) .go{color:var(--c2)}
+footer{color:#5f6b76;font-size:12px;line-height:2}
+</style></head><body>
+<h1>神经战争实验室</h1>
+<p class="sub">Neural War Lab</p>
+<div class="games">
+<a class="card" href="tank/">
+<h2>神经装甲<span class="en">TANK NEUROEVOLUTION</span></h2>
+<p>坦克神经网络进化实验场：每辆坦克一个大脑、每队一个宏观策略网络，神经进化 + 模仿学习课程训练。热力图、冠军载入、基因导入导出等研究工具一应俱全。</p>
+<div class="tags"><span>分层进化</span><span>可复现种子</span><span>研究面板</span><span>接管对战</span></div>
+<div class="go">进入实验场 →</div>
+</a>
+<a class="card" href="legion/">
+<h2>无尽军团<span class="en">ENDLESS LEGIONS</span></h2>
+<p>无尽实时神经战争：最多 8 个军团、数百个步兵 / 坦克 / 炮兵，每个士兵的大脑在生死之间持续进化。占领据点、摧毁总部、战争没有终点。</p>
+<div class="tags"><span>稳态进化</span><span>统帅网络</span><span>像素风</span><span>自动存档</span></div>
+<div class="go">开战 →</div>
+</a>
+</div>
+<footer>两个自包含单文件 · 无构建 · 无后端 · 由 Cloudflare Pages 托管<br>本地运行：直接用浏览器打开 html 文件即可</footer>
+</body></html>
