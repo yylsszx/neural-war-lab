@@ -24,7 +24,7 @@ h4{margin:12px 0 4px;font-size:12px;color:var(--mu)}textarea{width:100%;height:7
 .t{display:inline-block;margin-right:8px}
 </style></head><body>
 <header><h1>神经装甲</h1><small>坦克神经网络进化实验场</small><div id=tb><button id=bp></button><button id=bs>单步</button><button id=bn>强制进化</button><button id=au title='预训练模仿教师，再对战脚本对手课程，最后自博弈'>一键强化训练</button><button id=br>重置</button><label>速度 <input id=sp type=range min=0 max=9 value=4> <b id=sv></b></label></div></header>
-<main><div id=L><div id=st></div><canvas id=c></canvas><div class=mu style="margin-top:6px">点击坦克查看大脑，滚轮缩放，Shift 或右键拖动平移，双击复位。尾部装甲最弱（×1.8），正面最硬（×0.6）。视线被掩体挡住就看不到敌人；补给点：绿色=修理，黄色=弹药。快捷键：P 暂停，N 进化。</div></div>
+<main><div id=L><div id=st></div><canvas id=c></canvas><div class=mu style="margin-top:6px">点击坦克查看大脑，滚轮缩放，Shift 或右键拖动平移，双击复位。尾部装甲最弱（×1.8），正面最硬（×0.6）。视线被掩体挡住就看不到敌人；补给点：绿色=修理，黄色=弹药。弹药打空会哑火，驶近黄点补 8 发；「实验」页可开「无限弹药」。快捷键：P 暂停，N 进化。</div></div>
 <aside><nav id=nv></nav>
 <section><div class=r><button id=a0>+琥珀</button><button id=a1>+青</button><button id=dl>移除选中</button><button id=cb title='把选中坦克的网络复制给全队（带小幅变异）'>大脑→全队</button><button id=eb>导出此脑</button><button id=ps>接管选中</button></div><div id=si class=mu></div><canvas id=v1 class=v></canvas><div id=h1 class=mu>悬停节点查看含义</div><div id=bars></div><canvas id=v2 class=v></canvas><div id=h2 class=mu>阵营宏观网络</div><h4>适应度排行（点击选中）</h4><div id=lb class=r></div></section>
 <section><label>指标 <select id=mt></select></label><canvas id=ch class=v></canvas><div id=bst class=mu></div><div id=lg></div></section>
@@ -45,7 +45,7 @@ const FK=['dmg','kill','aim','appr','rally','surv','ff','loot','dead','aimq','id
 const BL=[];{let o=0;for(let l=1;l<LAY.length;l++)for(let j=0;j<LAY[l];j++){BL.push([o,LAY[l-1]+1]);o+=LAY[l-1]+1}}const xo=(a,b)=>{const c=a.slice();for(const[o,n]of BL)if(R()<.5)for(let i=o;i<o+n;i++)c[i]=b[i];return c};
 const LI=[];for(let i=0;i<7;i++)LI.push('射线'+i+'近度','射线'+i+'类型');LI.push('敌方位sin','敌方位cos','敌距离','令·方位sin','令·方位cos','令·距离','令·攻击性','令·凝聚','血量','装填','速度','弹药','来弹sin','来弹cos','来弹近度','补给sin','补给cos','补给距离','补给类型','友军sin','友军cos','友军距离');for(let i=0;i<MEM;i++)LI.push('记忆'+i);
 const LO=['前进/后退','车身转向','炮塔转向','开火',...Array.from({length:MEM},(_,i)=>'记忆'+i)],MI=['己存活','敌存活','己血量','敌血量','己重心x','己重心y','敌重心x','敌重心y','时间'],MO=['集结点x','集结点y','攻击性','凝聚度'];
-const S={si:4,ac:0,pause:0,n:16,mr:.06,ms:.25,el:3,tk:3,cx:1,T:40,rays:0,ord:1,hud:1,hm:0,god:0,fz0:0,fz1:0,pos:0,gen:1,round:0,t:0,k:0,sel:null,mx:500,my:320,fire:0,seed:M()*1e6|0,fr:0,ff:0,rm:0,fl:0,cl:0,cp:1,opp:0,cur:0,pre:0,pr:0,prN:6,lr:.015,kr:1,rr:0,ad:1,cw:[]},keys={};
+const S={si:4,ac:0,pause:0,n:16,mr:.06,ms:.25,el:3,tk:3,cx:1,T:40,rays:0,ord:1,hud:1,hm:0,god:0,fz0:0,fz1:0,pos:0,gen:1,round:0,t:0,k:0,sel:null,mx:500,my:320,fire:0,seed:M()*1e6|0,fr:0,ff:0,inf:0,rm:0,fl:0,cl:0,cp:1,opp:0,cur:0,pre:0,pr:0,prN:6,lr:.015,kr:1,rr:0,ad:1,cw:[]},keys={};
 const teams=[0,1].map(i=>({i,m:null,bm:null,bs:-1e9,r:[W/2,H/2],ag:0,co:0,kills:0,genes:[],ac:[],hof:[],ms:.25,pv:-1e9,ch:{f:-1e9,w:null}}));
 let OB=MP[0],tanks=[],bul=[],pk=[],pa=[],kf=[],hist=[],wins=[0,0],lg=[],id=0,tab=0;const hm=[new Float32Array(1600),new Float32Array(1600)];
 const cv=$('c'),g=cv.getContext('2d');cv.width=W;cv.height=H;
@@ -68,16 +68,26 @@ function fxp(x,y,n,c,sp,l,k){if(SP[S.si]>16)return;for(let i=0;i<n&&pa.length<50
 function add(T,x,y,a,w,sl){const t={id:++id,t:T.i,x,y,a,ta:a,hp:100,cd:0,sp:0,al:1,am:12,nn:new NN(LAY,w),rays:[],mem:Array(MEM).fill(0),pd:0,sh:0,ht:0,ds:0,hf:0,hu:0,wb:0,sl,c:{dmg:0,kill:0,aim:0,appr:0,rally:0,surv:0,ff:0,loot:0,dead:0,aimq:0,idle:0,hurt:0,spin:0}};tanks.push(t);return t}
 let clBusy=0,clLast=-999,clTank=null,clSm=null;
 function addCl(){const t=add({i:2},500,190,Math.PI/2,undefined,98);t.cl=1;t.ord={mode:'attack'};clTank=t;clLast=S.k-60;kf.push({a:2,b:2,s:'Claude 入场',f:S.fr})}
-async function clAsk(){const t=clTank;if(!t||!t.al||clBusy)return;clBusy=1;clLast=S.k;const f=x=>Math.round(x);
-try{clSm=clSm||await claude.use('sample');if(!clSm){log('Claude 接口不可用（需在 claude.ai 中打开）');S.cl=0;clTank.al=0;clBusy=0;sync();return}
-const en=tanks.filter(o=>o.al&&o!==t).map(o=>{const d=Math.hypot(o.x-t.x,o.y-t.y);return{id:o.id,team:NM[o.t],dx:f(o.x-t.x),dy:f(o.y-t.y),dist:f(d),hp:o.hp|0,visible:d<90||los(t,o,d)}}).sort((a,b)=>a.dist-b.dist).slice(0,6),
-ps=pk.filter(q=>!q.c).map(q=>({kind:q.k?'ammo':'repair',dx:f(q.x-t.x),dy:f(q.y-t.y)})),
-st={me:{x:f(t.x),y:f(t.y),heading:f(t.a*57.3),hp:f(t.hp),ammo:t.am},enemies:en,pickups:ps,lastOrder:t.ord},
-c=new AbortController(),to=setTimeout(()=>c.abort(),15000);
-const r=await clSm.json(`你是一辆独行坦克「Claude」，同时与琥珀、青两队所有坦克为敌（两队互相也敌对）。场地 1000x640，x 向右，y 向下，dx/dy 是敌人相对你的偏移。炮弹伤害 20，打尾部 ×1.8、打正面 ×0.6，你受到的伤害减半。掩体挡视线，visible 为 false 的敌人暂时打不到。弹药有限，可去补给点拾取。可选战术：attack 逼近开火；flank 绕侧翼；flee 后撤；hold 原地用炮塔扫射；loot 去补给点（血低拾修理，缺弹拾弹药）。只输出一个 JSON 对象：键 mode、target（要集火的敌人 id，可为 null）、say（不超过 12 个字的中文喊话）。当前态势：`+JSON.stringify(st),{modelTier:'quick',cache:false,signal:c.signal});clearTimeout(to);
-if(r&&r.mode&&clTank===t){t.ord={mode:r.mode,target:r.target};t.say=String(r.say||'').slice(0,24);t.sayT=S.fr;log('Claude：'+r.mode+' · '+t.say)}
-}catch(e){log('Claude 请求失败：'+(e.code||e.message));if(e.code=='rate_limited')clLast=S.k+600;if(e.code=='not_granted'){S.cl=0;if(clTank)clTank.al=0;sync()}}
-clBusy=0}
+const nKey=()=>localStorage.getItem('tank-lab-naive')||'';
+function clState(t){const f=x=>Math.round(x);return{me:{x:f(t.x),y:f(t.y),heading:f(t.a*57.3),hp:f(t.hp),ammo:t.am},enemies:tanks.filter(o=>o.al&&o!==t).map(o=>{const d=Math.hypot(o.x-t.x,o.y-t.y);return{id:o.id,team:NM[o.t],dx:f(o.x-t.x),dy:f(o.y-t.y),dist:f(d),hp:o.hp|0,visible:d<90||los(t,o,d)}}).sort((a,b)=>a.dist-b.dist).slice(0,6),pickups:pk.filter(q=>!q.c).map(q=>({kind:q.k?'ammo':'repair',dx:f(q.x-t.x),dy:f(q.y-t.y)})),lastOrder:t.ord}}
+const clPrompt=st=>`你是一辆独行坦克「Claude」，同时与琥珀、青两队所有坦克为敌（两队互相也敌对）。场地 1000x640，x 向右，y 向下，dx/dy 是敌人相对你的偏移。炮弹伤害 20，打尾部 ×1.8、打正面 ×0.6，你受到的伤害减半。掩体挡视线，visible 为 false 的敌人暂时打不到。弹药有限，可去补给点拾取。可选战术：attack 逼近开火；flank 绕侧翼；flee 后撤；hold 原地用炮塔扫射；loot 去补给点（血低拾修理，缺弹拾弹药）。只输出一个 JSON 对象：键 mode、target（要集火的敌人 id，可为 null）、say（不超过 12 个字的中文喊话）。当前态势：`+JSON.stringify(st);
+function clApply(r,t){if(r&&r.mode&&clTank===t){t.ord={mode:r.mode,target:r.target};t.say=String(r.say||'').slice(0,24);t.sayT=S.fr;return 1}}
+async function clClaude(p){try{clSm=clSm||await claude.use('sample');if(!clSm)return null;const c=new AbortController(),to=setTimeout(()=>c.abort(),15000);const r=await clSm.json(p,{modelTier:'quick',cache:false,signal:c.signal});clearTimeout(to);return r}catch(e){log('claude.ai 不可用（'+(e.code||e.message)+'），尝试 Naive 后备');return null}}
+async function clNaive(p){const k=nKey();if(!k)return{noKey:1};
+const eps=/^https?:/.test(location.protocol)?[location.origin+'/api/naive','https://api.naive.ai/v1/chat/completions']:['https://api.naive.ai/v1/chat/completions'];let err=null;
+for(const url of eps){try{const c=new AbortController(),to=setTimeout(()=>c.abort(),15000);
+const q=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({model:'naive-n0.5-flash',messages:[{role:'user',content:p}],temperature:0}),signal:c.signal});clearTimeout(to);
+if(q.status==429)throw{code:'rate_limited',message:'429 限流'};if(q.status==404)continue;if(!q.ok)throw{code:'http_'+q.status,message:q.status+' '+q.statusText};
+const j=await q.json(),tx=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'';const m=(''+tx).match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null}
+catch(e){if(e&&e.code=='rate_limited')throw e;err=e}}
+throw err||{code:'network',message:'同源代理与直连均不可达'}}
+async function clAsk(){const t=clTank;if(!t||!t.al||clBusy)return;clBusy=1;clLast=S.k;
+const p=clPrompt(clState(t));let r=await clClaude(p),src='Claude';
+if(!r){try{const q=await clNaive(p);
+if(q&&q.noKey){log('claude.ai 不可用且未配置 Naive 密钥：独行坦克下线（「实验」页可粘贴密钥）');S.cl=0;if(clTank)clTank.al=0;sync()}
+else if(q){r=q;src='Naive'}}
+catch(e){const c=e&&e.code||'';if(c=='rate_limited'){clLast=S.k+600;log('Naive 限流：10 秒后重试')}else log('Naive 请求失败：'+(c=='http_401'?'密钥无效或被拒（401）':e&&e.message||c||'未知错误'))}}
+if(clApply(r,t))log(src+'：'+r.mode+' · '+t.say);clBusy=0}
 function claudeAct(t){const k=t.ord||{},al=o=>o.al&&o!==t;let e=tanks.find(o=>o.id==k.target&&al(o)),d0=1e9;
 if(!e)for(const o of tanks)if(al(o)){const d=Math.hypot(o.x-t.x,o.y-t.y);if(d<d0){d0=d;e=o}}
 const nr=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=v=>Math.max(-1,Math.min(1,v)),m=k.mode;let gx=t.x,gy=t.y,mv=.9,an=0,ed=0,vis=0;
@@ -123,7 +133,7 @@ let mv=o[0],tn=o[1],tt=o[2],fr=o[3]>.3;
 if(t.hu){mv=(keys.w?1:0)-(keys.s?1:0);tn=(keys.d?1:0)-(keys.a?1:0);const da=Math.atan2(S.my-t.y,S.mx-t.x)-t.ta;tt=Math.max(-1,Math.min(1,Math.atan2(Math.sin(da),Math.cos(da))*4));fr=keys[' ']||S.fire}
 t.a+=tn*2.4*DT;t.ta+=tt*3.6*DT;t.sp=mv>0?mv*95:mv*55;t.x+=Math.cos(t.a)*t.sp*DT;t.y+=Math.sin(t.a)*t.sp*DT;t.ds+=Math.abs(t.sp)*DT;if(Math.abs(t.sp)<8)t.c.idle+=DT;if(S.k%90==0){const tr=t.ds-(t.d0||0),dp=Math.hypot(t.x-(t.x0||t.x),t.y-(t.y0||t.y));if(tr>60&&dp<.3*tr)t.c.spin++;t.d0=t.ds;t.x0=t.x;t.y0=t.y}t.cd-=DT;
 for(const q of pk)if(!q.c&&Math.hypot(q.x-t.x,q.y-t.y)<20){if(q.k==0&&t.hp<100){t.hp=Math.min(100,t.hp+40)}else if(q.k==1&&t.am<12){t.am=Math.min(12,t.am+8)}else continue;q.c=15;t.c.loot++}
-if(fr&&t.cd<=0&&t.am>0){t.cd=RL;t.am--;t.sh++;const cx=Math.cos(t.ta),cy=Math.sin(t.ta);fxp(t.x+cx*20,t.y+cy*20,5,'#fff1a8',90,.15,0);bul.push({x:t.x+cx*18,y:t.y+cy*18,vx:cx*440,vy:cy*440,l:1.3,t:t.t,o:t})}}
+if(fr&&t.cd<=0&&(S.inf||t.am>0)){t.cd=RL;if(!S.inf)t.am--;t.sh++;const cx=Math.cos(t.ta),cy=Math.sin(t.ta);fxp(t.x+cx*20,t.y+cy*20,5,'#fff1a8',90,.15,0);bul.push({x:t.x+cx*18,y:t.y+cy*18,vx:cx*440,vy:cy*440,l:1.3,t:t.t,o:t})}}
 function collide(t){t.x=Math.max(TR,Math.min(W-TR,t.x));t.y=Math.max(TR,Math.min(H-TR,t.y));
 for(const[x,y,w,h]of OB){const cx=Math.max(x,Math.min(t.x,x+w)),cy=Math.max(y,Math.min(t.y,y+h)),dx=t.x-cx,dy=t.y-cy,d=Math.hypot(dx,dy);if(d<TR){if(d>1e-6){t.x+=dx/d*(TR-d);t.y+=dy/d*(TR-d)}else t.x+=TR}}
 for(const o of tanks)if(o.al&&o!==t){const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy);if(d<TR*2&&d>1e-6){const p=(TR*2-d)/2;t.x+=dx/d*p;t.y+=dy/d*p}}}
@@ -208,11 +218,12 @@ cv.onpointerdown=e=>{if(e.button==2||e.shiftKey){pn=[e.clientX,e.clientY];return
 onkeydown=e=>{if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();keys[k]=1;if(k==' ')e.preventDefault();if(k=='p')$('bp').click();if(k=='n')$('bn').click()};onkeyup=e=>keys[e.key.toLowerCase()]=0;
 const secs=document.querySelectorAll('section');['大脑','进化','实验','基因'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{tab=i;[...$('nv').children].forEach((x,j)=>{x.className=j==i?'on':'';secs[j].className=j==i?'on':''});ui();chart()};$('nv').append(b)});$('sp').oninput=e=>S.si=+e.target.value;
 $('mt').innerHTML=[['fit','平均适应度'],['best','最佳适应度'],['acc','命中率'],['kd','击杀/阵亡'],['div','基因多样性'],['surv','平均存活 s'],['ff','友伤总量'],['wr','近10代胜率']].map(([k,n])=>'<option value='+k+'>'+n+'</option>').join('');$('mt').onchange=chart;
-const E=$('s2'),TG=[];E.innerHTML='<label>随机种子 <input id=sd type=number style="width:110px"> <button id=sa>应用并重开</button></label><label>对手 <select id=op>'+OPP.map((n,i)=>'<option value='+i+'>'+n+'</option>').join('')+'</select></label><label>地图 <select id=mp>'+MN.map((n,i)=>'<option value='+i+'>'+n+'</option>').join('')+'</select></label><div id=sls></div><div id=tgs></div><h4>适应度权重（奖励塑形，实时生效）</h4><div id=fw></div><div class=r><button id=hc>清除热力图</button></div>';
+const E=$('s2'),TG=[];E.innerHTML='<label>随机种子 <input id=sd type=number style="width:110px"> <button id=sa>应用并重开</button></label><label>对手 <select id=op>'+OPP.map((n,i)=>'<option value='+i+'>'+n+'</option>').join('')+'</select></label><label>地图 <select id=mp>'+MN.map((n,i)=>'<option value='+i+'>'+n+'</option>').join('')+'</select></label><div id=sls></div><div id=tgs></div><h4>独行坦克后备 AI（api.naive.ai · naive-n0.5-flash）</h4><label>密钥 <input type=password id=nk style="width:150px" placeholder="粘贴后点保存"> <button id=nkb>保存</button></label><div class=mu id=nks></div><h4>适应度权重（奖励塑形，实时生效）</h4><div id=fw></div><div class=r><button id=hc>清除热力图</button></div>';
 $('sd').value=S.seed;$('sa').onclick=()=>{S.seed=+$('sd').value|0;reseed()};$('mp').onchange=e=>{OB=MP[+e.target.value];terrain();newRound()};
 [['每队坦克数（下一代生效）','n',4,64,1],['回合时长 s','T',10,120,5],['精英保留数','el',0,6,1],['锦标赛规模','tk',1,6,1],['变异率','mr',0,.5,.01],['变异幅度（自适应时为初值）','ms',0,1,.01],['每代评估局数 K','kr',1,4,1],['模仿学习率','lr',.002,.05,.001]].forEach(([n,k,a,b,s])=>{const l=document.createElement('label');l.innerHTML=n+' <b>'+S[k]+'</b><input type=range min='+a+' max='+b+' step='+s+' value='+S[k]+'>';l.lastChild.oninput=e=>{S[k]=+e.target.value;l.firstElementChild.textContent=S[k]};$('sls').append(l)});
-[['全部射线','rays'],['集结点','ord'],['血条','hud'],['热力图','hm'],['交叉','cx'],['冻结琥珀','fz0'],['冻结青','fz1'],['选中上帝模式','god'],['预训练·模仿教师','pre'],['自动课程','cur'],['自适应变异','ad'],['友军伤害','ff'],['随机地图','rm'],['跟随选中','fl'],['Claude 独行坦克','cl'],['Claude 思考时暂停','cp']].forEach(([n,k])=>{const l=document.createElement('label');l.className='t';l.innerHTML='<input type=checkbox> '+n;l.firstChild.checked=!!S[k];l.firstChild.onchange=e=>{S[k]=e.target.checked?1:0;if(k=='cl'){if(S.cl){if(!clTank||!clTank.al)addCl();clAsk()}else if(clTank){clTank.al=0;clTank=null}}};TG.push(k);$('tgs').append(l)});
+[['全部射线','rays'],['集结点','ord'],['血条','hud'],['热力图','hm'],['交叉','cx'],['冻结琥珀','fz0'],['冻结青','fz1'],['选中上帝模式','god'],['预训练·模仿教师','pre'],['自动课程','cur'],['自适应变异','ad'],['友军伤害','ff'],['无限弹药','inf'],['随机地图','rm'],['跟随选中','fl'],['独行坦克（Claude→Naive）','cl'],['思考时暂停','cp']].forEach(([n,k])=>{const l=document.createElement('label');l.className='t';l.innerHTML='<input type=checkbox> '+n;l.firstChild.checked=!!S[k];l.firstChild.onchange=e=>{S[k]=e.target.checked?1:0;if(k=='cl'){if(S.cl){if(!clTank||!clTank.al)addCl();clAsk()}else if(clTank){clTank.al=0;clTank=null}}};TG.push(k);$('tgs').append(l)});
 $('fw').innerHTML=[...FK,'win'].map((k,i)=>'<label>'+(FN[i]||'胜利')+'<input type=number step=any value='+FW[k]+' data-k='+k+'></label>').join('');$('fw').oninput=e=>FW[e.target.dataset.k]=+e.target.value||0;$('hc').onclick=()=>hm.forEach(h=>h.fill(0));
+function nkShow(){const k=nKey();$('nk').value='';$('nks').textContent=k?'已保存密钥 ····'+k.slice(-4)+'（仅存本浏览器 localStorage，不会写入网页文件）':'密钥仅存本浏览器 localStorage；claude.ai 环境内优先使用 claude.use 接口'}$('nkb').onclick=()=>{const v=$('nk').value.trim();v?localStorage.setItem('tank-lab-naive',v):localStorage.removeItem('tank-lab-naive');nkShow()};nkShow();
 function sync(){[...$('tgs').children].forEach((l,i)=>l.firstChild.checked=!!S[TG[i]]);$('op').value=S.opp}
 $('op').onchange=e=>{S.opp=+e.target.value;S.cw=[];if(S.opp)newRound();else cln(1,0)};
 $('au').onclick=()=>{S.pre=1;S.pr=0;S.opp=0;S.cur=0;S.si=8;$('sp').value=8;sync();newRound();log('开始：预训练 → 脚本课程 → 自博弈')};
