@@ -10,7 +10,8 @@ const b=await r.text();if(b.length>8192)return new Response('payload too large',
 let j=null;try{j=JSON.parse(b)}catch(_){return new Response('bad json',{status:400})}
 if(!j||!Array.isArray(j.messages))return new Response('bad body',{status:400});
 const a=r.headers.get('Authorization');
-const q=await fetch('https://api.naive.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...(a?{Authorization:a}:{})},body:JSON.stringify({model:'naive-n0.5-flash',messages:j.messages,temperature:0})});
+const MOD=/^naive-[a-z0-9.\-]{1,40}$/,model=MOD.test(j.model||'')?j.model:'naive-n0.5-lite';
+const q=await fetch('https://api.naive.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...(a?{Authorization:a}:{})},body:JSON.stringify({model,messages:j.messages,temperature:0})});
 const t=await q.text();
 return new Response(t,{status:q.status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}})}
 return e.ASSETS.fetch(r)}}
