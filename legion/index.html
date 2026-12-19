@@ -63,6 +63,7 @@ button{padding:7px 10px}
 <h4>适应度权重（实时生效）</h4><div id=fw2></div>
 <h4>AI 统帅（claude.ai → Naive 后备）</h4><label>密钥 <input type=password id=nk2 style="width:118px" placeholder="粘贴后保存"> <button id=nkb2>保存</button></label><label>模型 <select id=nmo2><option value=naive-n0.5-lite>naive-n0.5-lite（快）</option><option value=naive-n0.5-flash>naive-n0.5-flash</option></select></label><div class=mu id=nks2></div>
 <h4>军团击杀历史</h4><canvas id=ch2 width=220 height=90 style="width:100%;height:auto;background:#0006"></canvas>
+<h4>军队仇恨（跨战争保留）</h4><div id=gr2 class=mu></div>
 <div class=r id=sp2></div>
 <textarea id=ta placeholder="导出的基因存档"></textarea><div class=r><button id=ex>导出</button><button id=im>导入</button></div></div>
 <div id=crt></div><div id=end></div><div id=menu><h1>无尽军团</h1><div id=sub>ENDLESS LEGIONS</div><p>每个士兵都拥有自己的神经网络，每个军团都有自己的统帅。战争没有终点，基因在厮杀中持续进化。</p>
@@ -70,7 +71,7 @@ button{padding:7px 10px}
 <div class=mu>选择你统领的军团（或观战）</div><div id=cards></div><div class=r><button class=big id=go>开始战争</button><button class=big id=ct>继续上次战争</button><button class=big id=rs style="display:none">返回战场</button></div>
 <p class=mu>拖动：移动镜头 · 滚轮 / 双指捏合：缩放 · 点击单位：查看大脑 · 右键 / 长按：设定集结目标 · WASD：平移 · 空格：暂停</p></div>
 <script>
-const $=i=>document.getElementById(i),M=Math.random,W=3200,H=2000,DT=1/30,IN=14,CS=120,GW=27,GH=17,TW=400,TH=250;
+const $=i=>document.getElementById(i),M=Math.random,W=3200,H=2000,DT=1/30,IN=18,CS=120,GW=27,GH=17,TW=400,TH=250;
 const rn=()=>Math.sqrt(-2*Math.log(1-M()))*Math.cos(6.283*M()),mut=(w,p,s)=>w.map(v=>M()<p?v+rn()*s:v),xo=(a,b)=>{const k=M()*a.length|0;return a.map((v,i)=>i<k?v:b[i])},nr=a=>Math.atan2(Math.sin(a),Math.cos(a)),rd=w=>w.map(v=>+v.toFixed(2));
 class NN{constructor(s,w){this.s=s;let n=0;for(let i=1;i<s.length;i++)n+=(s[i-1]+1)*s[i];this.w=w||Array.from({length:n},()=>rn()*.35);this.a=s.map(x=>Array(x).fill(0))}
 run(x){const a=this.a,w=this.w;a[0]=x;let k=0;for(let l=1;l<this.s.length;l++){const p=a[l-1],o=a[l];for(let j=0;j<o.length;j++){let v=0;for(let i=0;i<p.length;i++)v+=p[i]*w[k++];o[j]=Math.tanh(v+w[k++])}}return a[a.length-1]}}
@@ -85,16 +86,19 @@ function terrain(){const x=tc.getContext('2d'),im=x.createImageData(TW,TH),d=im.
 function sfx(t,x,y){if(!S.snd||!AC||cam.z<.2||Math.abs(x-cam.x)>cv.width/2/cam.z||Math.abs(y-cam.y)>cv.height/2/cam.z)return;const n=performance.now();if(n-lastS<40)return;lastS=n;const o=AC.createOscillator(),v=AC.createGain(),d=t==1?.28:t==2?.4:.07;o.type=t==1?'sawtooth':t==2?'sine':'square';o.frequency.value=t==1?60+M()*30:t==2?660:190+M()*60;v.gain.value=t==1?.06:t==2?.05:.02;o.connect(v);v.connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(1e-4,AC.currentTime+d);o.stop(AC.currentTime+d)}
 function feed(s,c){G.fd.push({s,c,t:performance.now()});if(G.fd.length>6)G.fd.shift()}
 function fxp(x,y,n,c,sp,l){for(let i=0;i<n&&G.pa.length<500;i++){const a=M()*6.283,s=M()*sp;G.pa.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l,m:l,c})}}
-function pick(L,ty){const p=L.pool[ty];if(!p.length||M()<.04)return new NN([IN,20,8,4]).w;const t=()=>{let b=null;for(let i=0;i<3;i++){const c=p[M()*p.length|0];if(!b||c.f>b.f)b=c}return b.w};let w=t();if(M()<.4)w=xo(w,t());return mut(w,S.mr,S.ms)}
-function mk(L,ty,x,y){const u={id:++G.uid,l:L.i,ty,x,y,a:M()*6.283,hp:TY[ty].hp,cd:M(),age:0,w:pick(L,ty),dmg:0,kl:0,cap:0,tk:0,o:[0,0,0,0],ox:(M()-.5)*180,oy:(M()-.5)*180,dead:0,gx:L.fx,gy:L.fy,gd:500,ed:1e9,e:null};u.nn=new NN([IN,20,8,4],u.w);G.u.push(u);L.n++;return u}
+function pick(L,ty){const p=L.pool[ty];if(!p.length||M()<.04)return new NN([IN,20,8,6]).w;const t=()=>{let b=null;for(let i=0;i<3;i++){const c=p[M()*p.length|0];if(!b||c.f>b.f)b=c}return b.w};let w=t();if(M()<.4)w=xo(w,t());return mut(w,S.mr,S.ms)}
+function mk(L,ty,x,y){const u={id:++G.uid,l:L.i,ty,x,y,a:M()*6.283,hp:TY[ty].hp,cd:M(),age:0,w:pick(L,ty),dmg:0,kl:0,cap:0,tk:0,o:[0,0,0,0,0,0],gr:{},mem:[0,0],ox:(M()-.5)*180,oy:(M()-.5)*180,dead:0,gx:L.fx,gy:L.fy,gd:500,ed:1e9,e:null};u.nn=new NN([IN,20,8,6],u.w);G.u.push(u);L.n++;return u}
 function submit(u){const L=G.L[u.l],p=L.pool[u.ty],f=u.dmg*FW.dmg+u.kl*FW.kl+u.age*FW.age+u.cap*FW.cap+u.tk*FW.tk;if(p.length<14)p.push({w:u.w,f});else{let m=0;for(let i=1;i<p.length;i++)if(p[i].f<p[m].f)m=i;if(f>p[m].f)p[m]={w:u.w,f}}}
 function grid(){GR=new Array(GW*GH);for(const u of G.u){const i=(u.y/CS|0)*GW+(u.x/CS|0);(GR[i]||(GR[i]=[])).push(u)}}
-function sense(u){const L=G.L[u.l],T=TY[u.ty],sight=T.rg+110,cs=Math.ceil(sight/CS),cx=u.x/CS|0,cy=u.y/CS|0;let e=null,ed=1e9,ne=0,na=0;
-for(let j=Math.max(0,cy-cs);j<=Math.min(GH-1,cy+cs);j++)for(let i=Math.max(0,cx-cs);i<=Math.min(GW-1,cx+cs);i++){const c=GR[j*GW+i];if(c)for(const o of c){if(o===u||o.dead)continue;const d=Math.hypot(o.x-u.x,o.y-u.y);if(o.l==u.l){if(d<110)na++}else if(d<sight){if(d<200)ne++;if(d<ed){ed=d;e=o}}}}
-for(const q of G.L)if(q.i!=u.l&&q.hp>0){const d=Math.hypot(q.x-u.x,q.y-u.y)-30;if(d<sight&&d<ed){ed=d;e=q}}
+function sense(u){const L=G.L[u.l],T=TY[u.ty],sight=T.rg+110,cs=Math.ceil(sight/CS),cx=u.x/CS|0,cy=u.y/CS|0;let e=null,ed=1e9,edg=1e9,ne=0,na=0;
+for(let j=Math.max(0,cy-cs);j<=Math.min(GH-1,cy+cs);j++)for(let i=Math.max(0,cx-cs);i<=Math.min(GW-1,cx+cs);i++){const c=GR[j*GW+i];if(c)for(const o of c){if(o===u||o.dead)continue;const d=Math.hypot(o.x-u.x,o.y-u.y);if(o.l==u.l){if(d<110)na++}else if(d<sight){if(d<200)ne++;const sal=Math.min(.45,Math.min(.3,(L.gr[o.l]||0)/2500)+Math.min(.3,(u.gr[o.id]||0)/150));const dg=d*(1-sal);if(dg<edg){edg=dg;ed=d;e=o}}}}
+for(const q of G.L)if(q.i!=u.l&&q.hp>0){const d=Math.hypot(q.x-u.x,q.y-u.y)-30;if(d<sight){const sal=Math.min(.45,Math.min(.3,(L.gr[q.i]||0)/2500));const dg=d*(1-sal);if(dg<edg){edg=dg;ed=d;e=q}}}
 const gx=L.fx+u.ox,gy=L.fy+u.oy,gd=Math.hypot(gx-u.x,gy-u.y),ga=Math.atan2(gy-u.y,gx-u.x)-u.a,ea=e?Math.atan2(e.y-u.y,e.x-u.x)-u.a:0;
-u.o=u.nn.run([Math.sin(ea),Math.cos(ea),e?Math.min(2,ed/T.rg):2,e?e.hp/(e.hq?2200:TY[e.ty].hp):0,ne/6,na/6,u.hp/T.hp,Math.max(0,1-u.cd/T.rf),Math.sin(ga),Math.cos(ga),Math.min(1,gd/800),L.aggr,e?(e.hq?3:e.ty)/3:0,u.ty/2]);u.e=e;u.ed=ed;u.gx=gx;u.gy=gy;u.gd=gd}
-function dmgTo(s,t,dm){if(t.hp<=0)return;if(t.hq)dm*=1.5;t.hp-=dm;s.dmg+=dm;if(t.tk!=null)t.tk+=dm;if(t.hq){G.L[s.l!=null?s.l:s.i].sc+=dm*.01;if(t.hp<=0)hqDown(t,s)}else if(t.hp<=0)die(t,s)}
+const o=u.o=u.nn.run([Math.sin(ea),Math.cos(ea),e?Math.min(2,ed/T.rg):2,e?e.hp/(e.hq?2200:TY[e.ty].hp):0,ne/6,na/6,u.hp/T.hp,Math.max(0,1-u.cd/T.rf),Math.sin(ga),Math.cos(ga),Math.min(1,gd/800),L.aggr,e?(e.hq?3:e.ty)/3:0,u.ty/2,e?Math.min(1,(u.gr[e.id]||0)/150):0,e?Math.min(1,(L.gr[e.l]||0)/600):0,u.mem[0],u.mem[1]]);u.mem=[o[4]||0,o[5]||0];u.e=e;u.ed=ed;u.gx=gx;u.gy=gy;u.gd=gd}
+function dmgTo(s,t,dm){if(t.hp<=0)return;if(t.hq)dm*=1.5;t.hp-=dm;s.dmg+=dm;if(t.tk!=null)t.tk+=dm;const sl=s.l!=null?s.l:s.i,TL=G.L[t.hq?t.i:t.l];
+if(t.gr&&s.id!=null){t.gr[s.id]=(t.gr[s.id]||0)+dm}
+if(TL){TL.gr[sl]=(TL.gr[sl]||0)+dm*(t.hq?2:1);if(TL.gr[sl]>=800&&!TL.feud[sl]){TL.feud[sl]=1;feed(TL.nm+' 与 '+G.L[sl].nm+' 结下血仇',TL.c)}}
+if(t.hq){G.L[sl].sc+=dm*.01;if(t.hp<=0)hqDown(t,s)}else if(t.hp<=0)die(t,s)}
 function die(v,s){v.dead=1;v.hp=0;const L=G.L[v.l],sl=s.l!=null?s.l:s.i;L.n--;L.d++;L.sc-=.6;if(sl!=v.l){const K=G.L[sl];K.k++;K.sc++;if(s.kl!=null)s.kl++}submit(v);fxp(v.x,v.y,v.ty==1?10:5,v.ty==1?'#ffb347':'#ddd',90,.5);if(v.ty==1)sfx(1,v.x,v.y)}
 function hqDown(q,s){q.hp=0;const K=G.L[s.l!=null?s.l:s.i];K.k+=3;K.sc+=8;q.sc-=15;fxp(q.x,q.y,40,'#ff8a3d',220,1);sfx(1,q.x,q.y);feed(K.nm+' 摧毁了 '+q.nm+' 总部 · '+q.nm+'覆灭',K.c);
 for(const u of G.u)if(u.l==q.i&&!u.dead)die(u,s)}
@@ -109,13 +113,15 @@ u.x+=Math.cos(u.a)*v-Math.sin(u.a)*sv;u.y+=Math.sin(u.a)*v+Math.cos(u.a)*sv;u.cd
 if(e&&u.cd<=0&&o[2]>0&&u.ed<=T.rg){fire(u,e,T);u.cd=T.rf*(.9+M()*.2)}}
 function prod(L){const late=G.t>3600;if(L.hp<=0||L.n>=Math.min(late?38:75,(late?24:40)+L.nd*(late?6:10))||G.u.length>=S.gcap)return;if(L.hp<1100&&M()<.5)return;for(let i=0;i<2;i++){const m=L.mix,r=M()*(m[0]+m[1]+m[2]);let ty=r<m[0]?0:r<m[0]+m[1]?1:2;if(L.sup<TY[ty].c){ty=0;if(L.sup<TY[0].c)return}L.sup-=TY[ty].c;const a=M()*6.283;mk(L,ty,L.x+Math.cos(a)*55,L.y+Math.sin(a)*55)}}
 function cmdr(L){const n=G.L.length,tot=G.u.length||1;let thr=0;for(const u of G.u)if(u.l!=L.i&&Math.hypot(u.x-L.x,u.y-L.y)<550)thr++;
-const o=L.cmd.run([L.n/130,L.sup/300,L.nd/9,Math.min(1,thr/20),L.hp/2200,L.n/(tot/n),1]);L.sc+=L.nd*.8;
-if(++L.w>=20){if(L.sc>=L.bs){L.bs=L.sc;L.bw=L.cmd.w.slice()}else L.bs*=.9;L.cmd=new NN([7,8,7],mut(L.bw,.3,S.ms));L.sc=0;L.w=0}
-if((S.ai&&L.i==G.me)||!L.ai||L.hp<=0)return;const C=[];for(const nd of G.N)C.push([nd.x,nd.y,nd.o==L.i?.1:nd.o<0?.7:.9]);for(const q of G.L)if(q.i!=L.i&&q.hp>0)C.push([q.x,q.y,.5+.5*(1-q.hp/2200)]);C.push([L.x,L.y,thr/12]);
-let b=-1e9,bc=C[0];for(const c of C){let en=0;for(const u of G.u)if(u.l!=L.i&&Math.hypot(u.x-c[0],u.y-c[1])<260)en++;const s=o[0]*(1-Math.hypot(c[0]-L.x,c[1]-L.y)/3600)-o[1]*en/20+o[2]*c[2]+M()*.05;if(s>b){b=s;bc=c}}
+const gv=Object.values(L.gr||{}),gmax=gv.length?Math.min(1,Math.max(...gv)/600):0;
+const o=L.cmd.run([L.n/130,L.sup/300,L.nd/9,Math.min(1,thr/20),L.hp/2200,L.n/(tot/n),1,gmax]);L.sc+=L.nd*.8;
+if(++L.w>=20){if(L.sc>=L.bs){L.bs=L.sc;L.bw=L.cmd.w.slice()}else L.bs*=.9;L.cmd=new NN([8,9,8],mut(L.bw,.3,S.ms));L.sc=0;L.w=0}
+if((S.ai&&L.i==G.me)||!L.ai||L.hp<=0)return;const C=[];for(const nd of G.N)C.push([nd.x,nd.y,nd.o==L.i?.1:nd.o<0?.7:.9,nd.o>=0&&nd.o!=L.i?Math.min(1,(L.gr[nd.o]||0)/600):0]);for(const q of G.L)if(q.i!=L.i&&q.hp>0)C.push([q.x,q.y,.5+.5*(1-q.hp/2200),Math.min(1,(L.gr[q.i]||0)/600)]);C.push([L.x,L.y,thr/12,0]);
+let b=-1e9,bc=C[0];for(const c of C){let en=0;for(const u of G.u)if(u.l!=L.i&&Math.hypot(u.x-c[0],u.y-c[1])<260)en++;const s=o[0]*(1-Math.hypot(c[0]-L.x,c[1]-L.y)/3600)-o[1]*en/20+o[2]*c[2]+o[7]*c[3]+M()*.05;if(s>b){b=s;bc=c}}
 L.fx=bc[0];L.fy=bc[1];L.aggr=Math.max(.15,(o[3]+1)/2);const e=[o[4],o[5],o[6]].map(v=>Math.exp(2*v)),s=e[0]+e[1]+e[2];L.mix=e.map(v=>Math.max(.1,v/s))}
 function tick(){G.t+=DT;const k=++G.k,U=G.u;grid();if(S.hm&&HM&&k%30==0)for(const u of U)if(!u.dead)HM[u.l][(u.y/CS|0)*GW+(u.x/CS|0)]++;if(S.ai&&G.me>=0&&G.L[G.me]&&G.L[G.me].hp>0&&G.t-aiL>5)aiAsk();
 for(const u of U){if(((u.id+k)&1)==0)sense(u);act(u,G.L[u.l])}
+if(k%600==3)for(const u of U){if(u.dead||!u.gr)continue;for(const kk in u.gr){u.gr[kk]*=.85;if(u.gr[kk]<1)delete u.gr[kk]}}
 for(const u of U){const r0=TY[u.ty].r;for(const r of G.rk){const dx=u.x-r.x,dy=u.y-r.y,d=Math.hypot(dx,dy),m=r.r+r0;if(d<m&&d>.01){u.x+=dx/d*(m-d);u.y+=dy/d*(m-d)}}u.x=Math.max(3,Math.min(W-3,u.x));u.y=Math.max(3,Math.min(H-3,u.y))}
 if(k&1)for(const u of U){const cx=u.x/CS|0,cy=u.y/CS|0;let n=0;for(let j=cy-1;j<=cy+1&&n<10;j++)for(let i=cx-1;i<=cx+1&&n<10;i++){if(i<0||j<0||i>=GW||j>=GH)continue;const c=GR[j*GW+i];if(c)for(const o of c){if(o===u||o.dead)continue;n++;const dx=u.x-o.x,dy=u.y-o.y,d2=dx*dx+dy*dy,m=TY[u.ty].r+TY[o.ty].r+1;if(d2<m*m&&d2>.01){const d=Math.sqrt(d2),p=(m-d)*.5;u.x+=dx/d*p;u.y+=dy/d*p}if(n>=10)break}}}
 for(const s of G.sh){s.t-=DT;if(s.t<=0){s.d=1;fxp(s.x,s.y,14,'#ffb347',120,.5);sfx(1,s.x,s.y);for(const u of U)if(u.l!=s.l&&!u.dead){const d=Math.hypot(u.x-s.x,u.y-s.y);if(d<55)dmgTo(s.u,u,32*(1-d/80))}for(const q of G.L)if(q.i!=s.l&&q.hp>0&&Math.hypot(q.x-s.x,q.y-s.y)<70)dmgTo(s.u,q,32)}}G.sh=G.sh.filter(s=>!s.d);
@@ -127,14 +133,14 @@ if(k%60==7)G.L.forEach(cmdr);if(k%60==7)for(const L of G.L)if(L.hp>0)L.aggr=Math
 if(k%30==0){const al=G.L.filter(q=>q.hp>0);if(al.length==1&&G.L.length>1){if(G.demo)newWar(5,16,-1,null,1);else endWar(al[0])}}
 for(const t of G.tr)t[4]-=DT;G.tr=G.tr.filter(t=>t[4]>0);let j=0;for(const u of U)if(!u.dead)U[j++]=u;U.length=j}
 function newWar(n,army,me,sv,demo,seed){SD=seed!=null?seed>>>0:M()*1e6|0;terrain();G={t:0,k:0,u:[],L:[],N:[],rk:[],sh:[],tr:[],pa:[],fd:[],sel:null,uid:0,me,mh:[]};S.army=army;S.n=n;
-if(sv&&sv.some(x=>x.pool.some(p=>p.some(q=>q.w&&q.w.length!=504)))){sv=null;feed('旧版基因与新版网络不兼容，改用新基因','#ffcd75')}
-for(let i=0;i<n;i++){const a=i/n*6.283-1.57,L={i,hq:1,nm:LG[i][0]+'军团',c:LG[i][1],x:W/2+Math.cos(a)*W*.4,y:H/2+Math.sin(a)*H*.4,hp:2200,sup:150,k:0,d:0,nd:0,n:0,aggr:.6,mix:[.55,.3,.15],ai:i!=me,cmd:new NN([7,8,7],sv&&sv[i].cmd),bs:-1e9,sc:0,w:0,pool:sv?sv[i].pool:[[],[],[]],ru:0,cd:0,dmg:0,fx:W/2,fy:H/2};L.bw=L.cmd.w.slice();if(sv)L.k=sv[i].k||0;G.L.push(L)}
+if(sv&&sv.some(x=>x.pool.some(p=>p.some(q=>q.w&&q.w.length!=602))||x.cmd&&x.cmd.length!=161)){sv=null;feed('旧版基因与新版网络不兼容，改用新基因','#ffcd75')}
+for(let i=0;i<n;i++){const a=i/n*6.283-1.57,L={i,hq:1,nm:LG[i][0]+'军团',c:LG[i][1],x:W/2+Math.cos(a)*W*.4,y:H/2+Math.sin(a)*H*.4,hp:2200,sup:150,k:0,d:0,nd:0,n:0,aggr:.6,mix:[.55,.3,.15],ai:i!=me,cmd:new NN([8,9,8],sv&&sv[i].cmd),bs:-1e9,sc:0,w:0,pool:sv?sv[i].pool:[[],[],[]],gr:sv?(sv[i].gr||{}):{},feud:{},ru:0,cd:0,dmg:0,fx:W/2,fy:H/2};L.bw=L.cmd.w.slice();if(sv)L.k=sv[i].k||0;G.L.push(L)}
 HM=G.L.map(()=>new Float32Array(GW*GH));
 G.N.push({x:W/2,y:H/2,o:-1});for(let i=0;i<8;i++){const a=i*.785+.39;G.N.push({x:W/2+Math.cos(a)*W*.22,y:H/2+Math.sin(a)*H*.22,o:-1})}
 for(let i=0;i<46;i++){const x=M()*W,y=M()*H;if(G.L.some(L=>Math.hypot(L.x-x,L.y-y)<260)||G.N.some(q=>Math.hypot(q.x-x,q.y-y)<150))continue;G.rk.push({x,y,r:18+M()*36})}
 for(const L of G.L)for(let i=0;i<army;i++){const a=M()*6.283,r=M();mk(L,r<.6?0:r<.87?1:2,L.x+Math.cos(a)*90,L.y+Math.sin(a)*90)}
 const f=G.L[me>=0?me:0];cam.x=f.x;cam.y=f.y;cam.z=demo?.3:.5;S.pause=0;G.demo=demo;G.spr=G.L.map(L=>mkSpr(L.c));G.rk.forEach(r=>r.cv=mkRock(r.r));S.sp=demo?4:1;$('spd').querySelectorAll('button').forEach(b=>b.className=b.dataset.s==S.sp?'on':'');if(!demo){buildCm();menu(0)}}
-const saveStr=()=>JSON.stringify({n:G.L.length,army:S.army,me:G.me,L:G.L.map(L=>({cmd:rd(L.bw),k:L.k,pool:L.pool.map(p=>p.map(q=>({w:rd(q.w),f:q.f|0})))}))});
+const saveStr=()=>JSON.stringify({n:G.L.length,army:S.army,me:G.me,L:G.L.map(L=>({cmd:rd(L.bw),k:L.k,gr:L.gr,pool:L.pool.map(p=>p.map(q=>({w:rd(q.w),f:q.f|0})))}))});
 function save(){try{localStorage.setItem('legion-war',saveStr())}catch(e){}}
 function load(s){const d=JSON.parse(s);newWar(d.n,d.army,d.me,d.L)}
 function buildCm(){const c=$('cm');if(G.me<0){c.style.display='none';return}c.style.display='block';const L=G.L[G.me];
@@ -145,10 +151,11 @@ function ui(){const L0=G.L[G.me],h=Math.floor(G.t%120/5);$('clk').textContent='�
 $('lb').innerHTML='<div class="lr h"><i></i><span>军团</span><em>兵力</em><em>补给</em><em>据点</em><em>击杀</em></div>'+G.L.slice().sort((a,b)=>b.n-a.n).map(L=>'<div class="lr'+(L.i==G.me?' me':'')+'"><i style=background:'+L.c+'></i><span>'+L.nm+(L.hp>0?'':' ✖'+(L.ru|0))+'</span><em>'+L.n+'</em><em>'+(L.sup|0)+'</em><em>'+L.nd+'</em><em>'+L.k+'</em></div>').join('');
 const now=performance.now(),fd=G.fd.filter(f=>now-f.t<9000);$('ev').style.display=fd.length?'block':'none';$('ev').innerHTML=fd.map(f=>'<div style="color:'+f.c+'">'+f.s+'</div>').join('');
 if(L0){$('cn').textContent='指挥 · '+L0.nm+' · 补给 '+(L0.sup|0);$('cm').querySelectorAll('[data-a]').forEach(b=>b.className=Math.abs(L0.aggr-b.dataset.a)<.2?'on':'');const r=$('rf');r.disabled=L0.hp<=0||L0.sup<120||G.t-(L0.rt||-99)<25;$('ai').checked=L0.ai}
-const u=G.sel,sl=$('sel');sl.style.display=u&&!u.dead?'block':'none';if(u&&!u.dead){const o=u.o.map(v=>v.toFixed(2));$('si').innerHTML='<b style=color:'+G.L[u.l].c+'>'+G.L[u.l].nm+' · '+TY[u.ty].n+'</b> 血量 '+(u.hp|0)+'<div class=bar><i style=width:'+Math.max(0,u.hp/TY[u.ty].hp*100)+'%></i></div>年龄 '+(u.age|0)+'s · 伤害 '+(u.dmg|0)+' · 击杀 '+u.kl+' · 受创 '+(u.tk|0)+'<br><span class=mu>输出：速度 '+o[0]+' 转向 '+o[1]+' 开火 '+o[2]+' 侧移 '+o[3]+'</span>';
+const u=G.sel,sl=$('sel');sl.style.display=u&&!u.dead?'block':'none';if(u&&!u.dead){const o=u.o.map(v=>v.toFixed(2));const pg=Object.entries(u.gr||{}).sort((a,b)=>b[1]-a[1])[0],pgA=pg?G.u.find(q=>q.id==pg[0]):null,lg=Object.entries(G.L[u.l].gr||{}).sort((a,b)=>b[1]-a[1])[0];$('si').innerHTML='<b style=color:'+G.L[u.l].c+'>'+G.L[u.l].nm+' · '+TY[u.ty].n+'</b> 血量 '+(u.hp|0)+'<div class=bar><i style=width:'+Math.max(0,u.hp/TY[u.ty].hp*100)+'%></i></div>年龄 '+(u.age|0)+'s · 伤害 '+(u.dmg|0)+' · 击杀 '+u.kl+' · 受创 '+(u.tk|0)+'<br><span class=mu>输出：速度 '+o[0]+' 转向 '+o[1]+' 开火 '+o[2]+' 侧移 '+o[3]+' · 记忆 '+o[4]+'/'+o[5]+'</span><br><span class=mu>仇恨：'+(pg?('#'+pg[0]+' · '+(pg[1]|0)+'伤'+(pgA?'（'+G.L[pgA.l].nm+'）':'（已阵亡）')):'无')+' · 军队宿敌：'+(lg?G.L[lg[0]].nm+' · '+(lg[1]|0)+'伤':'无')+'</span>';
 const x=$('nv').getContext('2d');x.clearRect(0,0,220,70);u.nn.a.forEach((L,l)=>L.forEach((v,i)=>{x.fillStyle=v>0?'rgba(255,190,60,'+(.2+.8*Math.min(1,v))+')':'rgba(90,160,255,'+(.2+.8*Math.min(1,-v))+')';x.beginPath();x.arc(20+l*90,(i+.5)*70/L.length,Math.min(4,35/L.length),0,7);x.fill()}))}
 if($('dv').style.display=='block'){$('ds').textContent='帧率 '+fps.toFixed(0)+' · 单位 '+G.u.length+' · 炮弹 '+G.sh.length+' · 运算 '+(G.ms||0).toFixed(1)+'ms/tick';
-if(G.mh&&G.mh.length>1){const x=$('ch2').getContext('2d');x.clearRect(0,0,220,90);const mx=Math.max(1,...G.mh.flat());G.L.forEach((L,l)=>{x.strokeStyle=L.c;x.lineWidth=1.5;x.beginPath();G.mh.forEach((row,i)=>{const px=4+i/(G.mh.length-1)*212,py=84-(row[l]||0)/mx*74;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});x.fillStyle='#94b0c2';x.font='9px DotGothic16,monospace';x.fillText('击杀 max '+mx,6,10)}}}
+if(G.mh&&G.mh.length>1){const x=$('ch2').getContext('2d');x.clearRect(0,0,220,90);const mx=Math.max(1,...G.mh.flat());G.L.forEach((L,l)=>{x.strokeStyle=L.c;x.lineWidth=1.5;x.beginPath();G.mh.forEach((row,i)=>{const px=4+i/(G.mh.length-1)*212,py=84-(row[l]||0)/mx*74;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});x.fillStyle='#94b0c2';x.font='9px DotGothic16,monospace';x.fillText('击杀 max '+mx,6,10)}
+$('gr2').innerHTML=G.L.map(L=>{const g=Object.entries(L.gr||{}).sort((a,b)=>b[1]-a[1])[0];return '<span style=color:'+(L.hp>0?L.c:'#566c86')+'>'+L.nm+'</span> '+(g?('宿敌 <span style=color:'+G.L[g[0]].c+'>'+G.L[g[0]].nm+'</span> '+(g[1]|0)+'伤'):'无宿敌')}).join('<br>')}}
 function mini(){mm.drawImage(tc,0,0,220,138);for(const n of G.N){mm.fillStyle=n.o<0?'#fff':G.L[n.o].c;mm.fillRect(n.x/W*220-3,n.y/H*138-3,6,6)}for(const u of G.u){mm.fillStyle=G.L[u.l].c;mm.fillRect(u.x/W*220,u.y/H*138,2,2)}for(const L of G.L){mm.strokeStyle=L.c;mm.lineWidth=2;mm.strokeRect(L.x/W*220-4,L.y/H*138-4,8,8)}
 const vw=cv.width/cam.z/W*220,vh=cv.height/cam.z/H*138;mm.strokeStyle='#fff';mm.lineWidth=1;mm.strokeRect(cam.x/W*220-vw/2,cam.y/H*138-vh/2,vw,vh)}
 function draw(){const cw=cv.width,ch=cv.height,k=cam.z*DPR;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0a0e11';g.fillRect(0,0,cw,ch);g.setTransform(k,0,0,k,cw/2-cam.x*k,ch/2-cam.y*k);
@@ -190,7 +197,7 @@ const u=G.sel;if(u&&!u.dead){const x0=sx(u.x),y0=sy(u.y),r=Math.max(7,(TY[u.ty].
 function menu(s){$('menu').style.display=s?'flex':'none';document.body.classList.toggle('mn',!!s);if(G&&!G.demo)S.pause=s?1:0;$('rs').style.display=G&&!G.demo?'':'none';$('bp').textContent=S.pause?'继续':'暂停'}
 function endWar(W){S.pause=1;$('bp').textContent='继续';
 const rows=G.L.slice().sort((a,b)=>b.k-a.k).map(L=>'<tr style="color:'+(L.hp>0?L.c:'#566c86')+'"><td>'+L.nm+(L.hp>0?'':' ✖')+'</td><td>'+L.k+'</td><td>'+L.nd+'</td><td>'+L.d+'</td></tr>').join('');
-$('end').innerHTML='<h2 style="color:'+W.c+'">'+W.nm+' · 统一战场</h2><div class=sub>WAR ENDED · '+Math.floor(G.t)+'s</div>'+(G.me>=0&&G.L[G.me]&&G.L[G.me].hp<=0?'<p class=mu style="margin:0">你的军团已被征服——基因已留存，可再战复仇</p>':'')+'<table><tr><th>军团</th><th>击杀</th><th>据点</th><th>战损</th></tr>'+rows+'</table><div class=r><button id=ew1>再战 · 延续基因</button><button id=ew2>新战争</button></div><p class=mu style="margin:0">「再战」把双方基因池带入下一场战争，进化不归零</p>';
+$('end').innerHTML='<h2 style="color:'+W.c+'">'+W.nm+' · 统一战场</h2><div class=sub>WAR ENDED · '+Math.floor(G.t)+'s</div>'+(G.me>=0&&G.L[G.me]&&G.L[G.me].hp<=0?'<p class=mu style="margin:0">你的军团已被征服——基因已留存，可再战复仇</p>':'')+'<table><tr><th>军团</th><th>击杀</th><th>据点</th><th>战损</th></tr>'+rows+'</table><div class=r><button id=ew1>再战 · 延续基因</button><button id=ew2>新战争</button></div><p class=mu style="margin:0">「再战」把双方基因池带入下一场战争，进化不归零；军队仇恨一并延续——世仇代代相传</p>';
 $('end').style.display='flex';
 $('ew1').onclick=()=>{$('end').style.display='none';let sv=null;try{sv=JSON.parse(saveStr()).L}catch(e){}newWar(G.L.length,S.army,G.me,sv,0)};
 $('ew2').onclick=()=>{$('end').style.display='none';menu(1)}}
@@ -209,8 +216,8 @@ let aiB=0,aiL=-99,aiSm=null;
 function aiState(){const me=G.L[G.me],f=x=>Math.round(x),myU=t=>G.u.filter(u=>u.l==G.me&&u.ty==t).length;
 return{name:me.nm,hp:f(me.hp),sup:f(me.sup),nodes:me.nd,units:{步兵:myU(0),坦克:myU(1),炮兵:myU(2)},
 rivals:G.L.filter(q=>q.i!=G.me).map(q=>({name:q.nm,alive:q.hp>0,hp:f(q.hp),dist:f(Math.hypot(q.x-me.x,q.y-me.y)),units:G.u.filter(u=>u.l==q.i).length})),
-nodes:G.N.map((nd,i)=>({id:'N'+i,owner:nd.o<0?'无主':G.L[nd.o].nm,dist:f(Math.hypot(nd.x-me.x,nd.y-me.y))}))}}
-const aiPrompt=st=>`你是军团「${st.name}」的 AI 统帅。战场 3200x2000。你指挥全军集结目标、攻击性与兵种生产配比。据点（N0..N8）可占领扩张，摧毁敌方总部（L 军团编号）得分。选目标时权衡敌我兵力与距离。只输出一个 JSON 对象：{"target":"N3 或 L2","aggr":0到1,"mix":[步兵,坦克,炮兵权重,如2,1,1],"say":"不超过12字中文军令"}。当前态势：`+JSON.stringify(st);
+nodes:G.N.map((nd,i)=>({id:'N'+i,owner:nd.o<0?'无主':G.L[nd.o].nm,dist:f(Math.hypot(nd.x-me.x,nd.y-me.y))})),feuds:Object.entries(me.gr||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([i,v])=>({vs:G.L[i]?G.L[i].nm:'?',dmg:f(v)}))}}
+const aiPrompt=st=>`你是军团「${st.name}」的 AI 统帅。战场 3200x2000。你指挥全军集结目标、攻击性与兵种生产配比。据点（N0..N8）可占领扩张，摧毁敌方总部（L 军团编号）得分。选目标时权衡敌我兵力与距离；feuds 是军队仇恨（跨战争保留的宿敌），可优先报复。只输出一个 JSON 对象：{"target":"N3 或 L2","aggr":0到1,"mix":[步兵,坦克,炮兵权重,如2,1,1],"say":"不超过12字中文军令"}。当前态势：`+JSON.stringify(st);
 function aiApply(r){if(!r)return 0;const L=G.L[G.me];let tx=L.fx,ty=L.fy;const m=(''+(r.target||'')).match(/^([NL])(\d+)$/);
 if(m){const idx=+m[2];if(m[1]=='N'&&G.N[idx]){tx=G.N[idx].x;ty=G.N[idx].y}else if(m[1]=='L'&&G.L[idx]){tx=G.L[idx].x;ty=G.L[idx].y}}
 L.fx=tx;L.fy=ty;L.aggr=Math.max(.15,Math.min(.95,+r.aggr||.6));
