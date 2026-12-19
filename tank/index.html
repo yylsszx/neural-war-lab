@@ -47,7 +47,7 @@ const LI=[];for(let i=0;i<7;i++)LI.push('射线'+i+'近度','射线'+i+'类型')
 const LO=['前进/后退','车身转向','炮塔转向','开火',...Array.from({length:MEM},(_,i)=>'记忆'+i)],MI=['己存活','敌存活','己血量','敌血量','己重心x','己重心y','敌重心x','敌重心y','时间'],MO=['集结点x','集结点y','攻击性','凝聚度'];
 const S={si:4,ac:0,pause:0,n:16,mr:.06,ms:.25,el:3,tk:3,cx:1,T:40,rays:0,ord:1,hud:1,hm:0,god:0,fz0:0,fz1:0,pos:0,gen:1,round:0,t:0,k:0,sel:null,mx:500,my:320,fire:0,seed:M()*1e6|0,fr:0,ff:0,inf:0,rm:0,fl:0,cl:0,cp:1,opp:0,cur:0,pre:0,pr:0,prN:6,lr:.015,kr:1,rr:0,ad:1,cw:[]},keys={};
 const teams=[0,1].map(i=>({i,m:null,bm:null,bs:-1e9,r:[W/2,H/2],ag:0,co:0,kills:0,genes:[],ac:[],em:[],hof:[],ms:.25,pv:-1e9,ch:{f:-1e9,w:null}}));
-let OB=MP[0],tanks=[],bul=[],pk=[],pa=[],kf=[],hist=[],wins=[0,0],lg=[],id=0,tab=0;const hm=[new Float32Array(1600),new Float32Array(1600)];
+let OB=[],tanks=[],bul=[],pk=[],pa=[],kf=[],hist=[],wins=[0,0],lg=[],id=0,tab=0;const hm=[new Float32Array(1600),new Float32Array(1600)];
 const cv=$('c'),g=cv.getContext('2d');cv.width=W;cv.height=H;
 const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},bg=mk(),fxc=mk(),fg=fxc.getContext('2d');
 const raw=t=>FK.reduce((s,k)=>s+FW[k]*t.c[k],0)+t.wb,fit=t=>t.af!=null?t.af:raw(t);
@@ -104,7 +104,7 @@ teams.forEach(T=>{T.m=new NN(ML,S.round?mut(T.bm,.03,S.ms):T.bm.slice());T.kills
 for(let i=0;i<S.n;i++){const r=i/3|0,c=i%3;add(T,fl?W-60-c*38:60+c*38,50+(r+.5)*(H-100)/rows,fl?Math.PI:0,T.genes[i],i)}});if(S.opp&&S.opp<3)tanks.forEach(t=>t.sc=t.t==1);if(S.opp==3&&teams[0].hof.length)tanks.forEach(t=>{if(t.t==1)t.nn=new NN(LAY,teams[0].hof[R()*teams[0].hof.length|0].slice())});if(S.cl)addCl();teams.forEach(macro)}
 function macro(T){const A=tanks.filter(t=>t.al&&t.t==T.i),B=tanks.filter(t=>t.al&&t.t!=T.i),n=Math.max(1,S.n);
 const cen=a=>a.length?[a.reduce((s,t)=>s+t.x,0)/a.length/W*2-1,a.reduce((s,t)=>s+t.y,0)/a.length/H*2-1]:[0,0],av=a=>a.length?a.reduce((s,t)=>s+t.hp,0)/a.length/100:0;
-T.r=[W/2+(R()-.5)*200,H/2+(R()-.5)*200];T.ag=.6;T.co=.5;tanks.forEach(t=>{if(t.t==T.i)t.pr=null})}
+T.r=[W/2,H/2-170];T.ag=.6;T.co=.5;tanks.forEach(t=>{if(t.t==T.i)t.pr=null})}
 function bot(t,lv){const T=teams[t.t];let e=null,ed=1e9;for(const o of tanks)if(o.al&&o.t!=t.t){const d=Math.hypot(o.x-t.x,o.y-t.y);if(d<ed&&d<620&&(d<90||los(t,o,d))){ed=d;e=o}}
 const nr=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=v=>Math.max(-1,Math.min(1,v)),dx=Math.cos(t.a),dy=Math.sin(t.a);
 let fd=70;for(const b of OB)fd=Math.min(fd,rb(t.x,t.y,dx,dy,...b));
@@ -130,7 +130,7 @@ let p=null,pd=1e9;for(const q of pk)if(!q.c){const d=Math.hypot(q.x-t.x,q.y-t.y)
 if(p){const a=Math.atan2(p.y-t.y,p.x-t.x)-t.a;I.push(Math.sin(a),Math.cos(a),Math.min(1,pd/600),p.k?-1:1)}else I.push(0,0,1,0);
 let al=null,ad=1e9;for(const o of tanks)if(o.al&&o.t==t.t&&o!==t){const d=Math.hypot(o.x-t.x,o.y-t.y);if(d<ad){ad=d;al=o}}
 if(al){const a=Math.atan2(al.y-t.y,al.x-t.x)-t.a;I.push(Math.sin(a),Math.cos(a),Math.min(1,ad/300))}else I.push(0,0,1);
-t.X=[...I,...t.mem];const o=t.nn.run(t.X);o[2]=Math.max(-1,Math.min(1,2.5*t.X[14]));o[3]=(Math.abs(t.X[14])<0.07&&t.X[16]<1&&t.X[25]>0)?1:-1;t.mem=o.slice(4);return o}
+t.X=[...I,...t.mem];const o=t.nn.run(t.X);const _e=t.X[16]<0.99;const _dr=t.X[16];const _es=t.X[14],_ec=t.X[15],_rs=t.X[17],_rc=t.X[18];o[1]=(_rc>0.3)?Math.max(-1,Math.min(1,3*_rs)):(_rs>=0?1:-1);o[0]=_e?(_dr>0.45?1:_dr<0.15?-0.5:0):1;o[2]=(_ec>0.3)?Math.max(-1,Math.min(1,2.5*_es)):(_es>=0?1:-1);o[3]=(Math.abs(_es)<0.07&&_ec>0.9&&t.X[16]<1&&t.X[25]>0)?1:-1;t.mem=o.slice(4);return o}
 function stepTank(t){let o=t.cl?claudeAct(t):think(t);if(!t.cl&&(S.pre||t.sc)){const b=bot(t,t.sc?S.opp:2);if(S.pre){t.nn.train(t.X,[b[0],b[1],b[2],b[3]?1:-1,...Array(MEM).fill(0)],S.lr);b[1]+=rn()*.5}o=b}
 let mv=o[0],tn=o[1],tt=o[2],fr=o[3]>.3;
 if(t.hu){mv=(keys.w?1:0)-(keys.s?1:0);tn=(keys.d?1:0)-(keys.a?1:0);const da=Math.atan2(S.my-t.y,S.mx-t.x)-t.ta;tt=Math.max(-1,Math.min(1,Math.atan2(Math.sin(da),Math.cos(da))*4));fr=keys[' ']||S.fire}
