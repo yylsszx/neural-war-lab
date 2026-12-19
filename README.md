@@ -2,17 +2,22 @@
 
 两个自包含的单文件神经进化战争游戏：无构建、无依赖、无后端，整个游戏就是一个 HTML 文件。
 
+**🎮 在线体验（GitHub Pages）：** <https://yylsszx.github.io/neural-war-lab/>
+
+- [神经装甲（神级AI版）](https://yylsszx.github.io/neural-war-lab/tank/) — 坦克神经网络进化实验场
+- [无尽军团（神级AI版）](https://yylsszx.github.io/neural-war-lab/legion/) — 无尽实时神经战争
+
+（Cloudflare Pages 镜像：<https://neural-war-lab.pages.dev/>）
+
 > **神级 AI 版（2026-12-19）**：两个游戏都集成了从脚本教师行为克隆（BC）训练出的神级策略网络，开局即强：
 > - **神经装甲**：`42→96→96→10` 网络，混合策略（网络学移动战术 + 经典比例控制器管炮塔追踪 + 对准即开火），击杀效率约为原版进化坦克的 **50 倍**（击杀/局 10 vs 0.2）
 > - **无尽军团**：`20→64→64→6` 士兵网络 + 零输出统帅（跟随战略权重），完成一场战争仅需 **148s**（原版随机网络 667s+ 未完成），持续交战（击杀/局 622、据点/局 9）
 > - 策略网络仍可继续用原版进化机制（锦标赛选择 + 交叉 + 变异）从神级基因组继续进化
 
-**在线体验**：<https://neural-war-lab.pages.dev/>
-
-| 游戏 | 入口 | 一句话 |
+| 游戏 | GitHub Pages | 一句话 |
 |---|---|---|
-| 神经装甲 | [tank/](tank/) | 坦克神经网络进化实验场 |
-| 无尽军团 | [legion/](legion/) | 无尽实时神经战争 |
+| 神经装甲 | [立即游玩](https://yylsszx.github.io/neural-war-lab/tank/) | 坦克神经网络进化实验场 |
+| 无尽军团 | [立即游玩](https://yylsszx.github.io/neural-war-lab/legion/) | 无尽实时神经战争 |
 
 ## 神经装甲 · tank/index.html
 
