@@ -315,14 +315,14 @@ const Gsc=L=>L.k*25+L.nd*5+(L.hp>0?8:0)-L.d*.5+L.tk[0]+L.tk[1]+L.tk[3];
 function stratObs(L){const n=G.L.length;let en=0,ehp=0,near=1e9;for(const q of G.L)if(q.i!=L.i&&q.hp>0){en+=G.u.filter(u=>u.l==q.i).length;ehp+=q.hp;const d=Math.hypot(q.x-L.x,q.y-L.y);if(d<near)near=d}
 const gv=Object.values(L.gr||{});return[Math.min(1,L.n/75),Math.min(1,L.hp/2200),Math.min(1,L.sup/300),L.nd/9,Math.min(1,(L.sc3||0)/20),Math.min(1,(L.tk[0]+L.tk[1]+L.tk[3])/9),gv.length?Math.min(1,Math.max(...gv)/600):0,Math.min(1,en/(n*75)),Math.min(1,ehp/(n*2200)),Math.min(1,near/W),Math.min(1,G.t/3600),L.st/3]}
 function commStep(L){if(S.bc)return;L.dip=L.dip||{};const feuds=Object.entries(L.gr).sort((a,b)=>b[1]-a[1]);const top=feuds[0]?+feuds[0][0]:null;
-const myPacts=G.L.filter(q=>q.i!=L.i&&Pact(L.i,q.i)).length;
+let myPacts=G.L.filter(q=>q.i!=L.i&&Pact(L.i,q.i)).length;
 const aliveEnemies=G.L.filter(q=>q.i!=L.i&&q.hp>0).length;
 for(const q of G.L){if(q.i==L.i||q.hp<=0)continue;const myGr=L.gr[q.i]||0,hisGr=q.gr&&q.gr[L.i]||0;
 if((L.dip[q.i]||0)<G.t){
-if(myPacts>=2||aliveEnemies-myPacts<=1)continue;
-const wantPact=(myGr<300&&hisGr<300&&q.i!=top&&(L.n+q.n)<170)||(L.hp<900&&q.hp<900);
-if(wantPact){L.dip[q.i]=G.t+600;q.dip=q.dip||{};q.dip[L.i]=G.t+600;feed(L.nm+' 与 '+q.nm+' 缔结互不侵犯协定',L.c)}}
-else if(L.dip[q.i]<G.t+120){if((myGr>500&&hisGr>500)||L.hp>2000&&q.hp<400){delete L.dip[q.i]}}}
+if(myPacts>=1||aliveEnemies-myPacts<=2)continue;
+const wantPact=(L.hp<1000&&q.hp<1000)||(L.hp<600&&q.hp<1400);
+if(wantPact){L.dip[q.i]=G.t+300;q.dip=q.dip||{};q.dip[L.i]=G.t+300;myPacts++;feed(L.nm+' 与 '+q.nm+' 缔结互不侵犯协定',L.c)}}
+else{if((myGr>350&&hisGr>350)||L.hp>1600||(q.dip&&q.dip[L.i]&&q.dip[L.i]<G.t)){delete L.dip[q.i];if(q.dip)delete q.dip[L.i];myPacts--;feed(L.nm+' 与 '+q.nm+' 的协定破裂',L.c)}}}
 L.jt=null;for(const q of G.L)if(q.i!=L.i&&Pact(L.i,q.i)&&q.hp>0){const qf=Object.entries(q.gr||{}).sort((a,b)=>b[1]-a[1])[0];if(qf&&top!=null&&+qf[0]==top){L.jt=top;feed(L.nm+' 与 '+q.nm+' 联合打击 '+(G.L[top]?G.L[top].nm:''),'#a7f070');break}}}
 function stratRun(L){const o=stratObs(L);const a=L.stg.net.run(o);const dx=Math.max(-1,Math.min(1,a[0])),dy=Math.max(-1,Math.min(1,a[1]));
 const cmd={tx:L.x+dx*W*.42,ty:L.y+dy*H*.42,post:a[2]>.2?0:a[2]<-.2?2:1,alloc:(a[3]+1)/2};
