@@ -200,7 +200,7 @@ L.mix=[gm[0]*ST.mix[0]/gA,gm[1]*ST.mix[1]/gB,gm[2]*ST.mix[2]/gC,gm[0]*ST.mix[3]/
 const ms=L.mix.reduce((s,v)=>s+Math.max(.05,v),0)||1;L.mix=L.mix.map(v=>Math.max(.05,v)/ms);
 L.aggr=Math.max(.15,Math.min(.95,ST.aggr*(SC.post==0?1:.85)*(0.7+.6*SC.alloc)*(0.85+.15*(o[3]+1))));
 let best=-1e9,bi=null;for(let i=0;i<TECH.length;i++){if(L.tk[i]>=TECH[i].max||(i==4&&L.tk[0]<1))continue;const v=(o[8+i]||0)+(ST.tb==i?.6:0);if(v>best){best=v;bi=i}}if(bi!=null)L.rsel=bi;
-if((o[15]||0)+(ST.fb||0)>.3)planBuild(L)}
+if((o[15]||0)+(ST.fb||0)>.12)planBuild(L)}
 function bootEnd(){for(const u of G.u)if(!u.dead&&u.X&&!(S.bcp>0&&u.l%2==1))submit(u);ppoAll();
 S.bcr++;let msg=null,col='#ffcd75';
 if(S.bcr>=BCN[S.bcp]){S.bcr=0;
@@ -265,15 +265,20 @@ if(k%4==0)for(const b of G.bk){if(b.hp<=0)continue;b.cd-=4*DT;if(b.cd<=0){let e=
 if(k%30==0){const al=G.L.filter(q=>q.hp>0);if(al.length==1&&G.L.length>1){if(G.demo)newWar(5,16,-1,null,1);else if(S.bc)bootEnd();else endWar(al[0])}}
 for(const t of G.tr)t[4]-=DT;G.tr=G.tr.filter(t=>t[4]>0);let j=0;for(const u of U)if(!u.dead)U[j++]=u;U.length=j}
 function newWar(n,army,me,sv,demo,seed){SD=seed!=null?seed>>>0:M()*1e6|0;terrain();G={t:0,k:0,u:[],L:[],N:[],rk:[],sh:[],tr:[],pa:[],fd:[],sel:null,uid:0,me,mh:[],bk:[]};S.army=army;S.n=n;
+G.wtr=new Uint8Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const edge=Math.min(i,j,GW-1-i,GH-1-j);if(edge<2||vn((i*CS+CS/2)/38+7,(j*CS+CS/2)/38+3)>.86)G.wtr[j*GW+i]=1}
 if(sv&&sv.some(x=>x.pool.some(p=>p.some(q=>q.w&&q.w.length!=1124))||x.cmd&&x.cmd.length!=528)){sv=null;feed('旧版基因与新版网络不兼容，改用新基因','#ffcd75')}
-for(let i=0;i<n;i++){const a=i/n*6.283-1.57+(M()-.5)*.55,rr=W*(.3+M()*.17),rhh=H*(.28+M()*.18),L={i,hq:1,nm:LG[i][0]+'军团',c:LG[i][1],x:W/2+Math.cos(a)*rr,y:H/2+Math.sin(a)*rhh,hp:2200,sup:150,k:0,d:0,nd:0,n:0,aggr:.6,mix:[.55,.3,.15,0,0,0],ai:i!=me,cmd:new NN([15,16,16],sv&&sv[i].cmd),bs:-1e9,sc:0,w:0,pool:sv?sv[i].pool:[[],[],[],[],[],[],[],[]],gr:sv?(sv[i].gr||{}):{},feud:{},st:sv?(sv[i].st||0):0,ba:sv&&sv[i].ba?sv[i].ba:[1,1,1,1],bb:sv&&sv[i].bb?sv[i].bb:[1,1,1,1],stt:0,ssv:null,pst:null,tk:(sv&&sv[i].tk?sv[i].tk:[]).concat([0,0,0,0,0,0,0]).slice(0,7),tp:(sv&&sv[i].tp?sv[i].tp:[]).concat([0,0,0,0,0,0,0]).slice(0,7),chp:sv&&sv[i].chp?sv[i].chp:[],rsel:null,dip:sv&&sv[i].dip?sv[i].dip:{},jt:null,stgCmd:null,stg:sv&&sv[i].stg?{net:new NN(SN,sv[i].stg.n),vnet:new NN(VN,sv[i].stg.v),buf:[],prev:null,c:0,up:sv[i].stg.up||0,vl:sv[i].stg.vl||0}:{net:new NN(SN),vnet:new NN(VN),buf:[],prev:null,c:0,up:0,vl:0},ru:0,cd:0,dmg:0,fx:W/2,fy:H/2};L.bw=L.cmd.w.slice();if(sv){L.k=sv[i].k||0;if(sv[i].rsel!=null&&sv[i].rsel<TECH.length)L.rsel=sv[i].rsel}G.L.push(L)}
+for(let i=0;i<n;i++){const a=i/n*6.283-1.57+(M()-.5)*.55,rr=W*(.3+M()*.17),rhh=H*(.28+M()*.18);let hx=W/2+Math.cos(a)*rr,hy=H/2+Math.sin(a)*rhh;
+if(G.wtr){const dry=(x,y)=>{const cx=x/CS|0,cy=y/CS|0;for(let j=cy-1;j<=cy+1;j++)for(let i2=cx-1;i2<=cx+1;i2++){if(i2<0||j<0||i2>=GW||j>=GH)return 0;if(G.wtr[j*GW+i2])return 0}return 1};
+let tr=0;while(!dry(hx,hy)&&tr++<30){hx+=(W/2-hx)*.12;hy+=(H/2-hy)*.12}}
+const L={i,hq:1,nm:LG[i][0]+'军团',c:LG[i][1],x:hx,y:hy,hp:2200,sup:150,k:0,d:0,nd:0,n:0,aggr:.6,mix:[.55,.3,.15,0,0,0],ai:i!=me,cmd:new NN([15,16,16],sv&&sv[i].cmd),bs:-1e9,sc:0,w:0,pool:sv?sv[i].pool:[[],[],[],[],[],[],[],[]],gr:sv?(sv[i].gr||{}):{},feud:{},st:sv?(sv[i].st||0):0,ba:sv&&sv[i].ba?sv[i].ba:[1,1,1,1],bb:sv&&sv[i].bb?sv[i].bb:[1,1,1,1],stt:0,ssv:null,pst:null,tk:(sv&&sv[i].tk?sv[i].tk:[]).concat([0,0,0,0,0,0,0]).slice(0,7),tp:(sv&&sv[i].tp?sv[i].tp:[]).concat([0,0,0,0,0,0,0]).slice(0,7),chp:sv&&sv[i].chp?sv[i].chp:[],rsel:null,dip:sv&&sv[i].dip?sv[i].dip:{},jt:null,stgCmd:null,stg:sv&&sv[i].stg?{net:new NN(SN,sv[i].stg.n),vnet:new NN(VN,sv[i].stg.v),buf:[],prev:null,c:0,up:sv[i].stg.up||0,vl:sv[i].stg.vl||0}:{net:new NN(SN),vnet:new NN(VN),buf:[],prev:null,c:0,up:0,vl:0},ru:0,cd:0,dmg:0,fx:W/2,fy:H/2};L.bw=L.cmd.w.slice();if(sv){L.k=sv[i].k||0;if(sv[i].rsel!=null&&sv[i].rsel<TECH.length)L.rsel=sv[i].rsel}G.L.push(L)}
+if(G.wtr)G.L.forEach(L=>{const cx=L.x/CS|0,cy=L.y/CS|0;G.wtr[cy*GW+cx]=0;for(let j=cy-1;j<=cy+1;j++)for(let i=cx-1;i<=cx+1;i++)if(j>=0&&i>=0&&j<GH&&i<GW&&G.wtr[j*GW+i])G.wtr[j*GW+i]=0});
 HM=G.L.map(()=>new Float32Array(GW*GH));
 G.N.push({x:W/2,y:H/2,o:-1});for(let i=0;i<8;i++){const a=i*.785+.39;G.N.push({x:W/2+Math.cos(a)*W*.22,y:H/2+Math.sin(a)*H*.22,o:-1})}
 for(let i=0;i<62;i++){const x=M()*W,y=M()*H;if(G.L.some(L=>Math.hypot(L.x-x,L.y-y)<260)||G.N.some(q=>Math.hypot(q.x-x,q.y-y)<150))continue;G.rk.push({x,y,r:10+M()*46})}
 G.blk=new Uint8Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const cx0=i*CS+CS/2,cy0=j*CS+CS/2;for(const r of G.rk)if(Math.hypot(cx0-r.x,cy0-r.y)<r.r+30){G.blk[j*GW+i]=1;break}}
-G.wtr=new Uint8Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)if(vn((i*CS+CS/2)/38+7,(j*CS+CS/2)/38+3)>.74)G.wtr[j*GW+i]=1;
 if(sv)for(let i=0;i<n;i++)for(const b of (sv[i].bk||[]))if(b&&b.hp>0)G.bk.push({x:b.x,y:b.y,l:i,isB:1,hp:Math.min(BT.hp,b.hp),mhp:BT.hp,cd:0,ta:0,dmg:0});
 for(const L of G.L)for(let i=0;i<army;i++){const a=M()*6.283,r=M();mk(L,r<.6?0:r<.87?1:2,L.x+Math.cos(a)*90,L.y+Math.sin(a)*90)}
+G.L.forEach(L=>{if(L.hp>0&&L.sup>=BT.cost)planBuild(L)});
 const f=G.L[me>=0?me:0];cam.x=f.x;cam.y=f.y;cam.z=demo?.3:.5;S.pause=0;G.demo=demo;G.spr=G.L.map(L=>mkSpr(L.c));G.rk.forEach(r=>r.cv=mkRock(r.r));if(demo)S.sp=4;$('spd').querySelectorAll('button').forEach(b=>b.className=b.dataset.s==S.sp?'on':'');if(!demo){buildCm();menu(0)}}
 const saveStr=()=>JSON.stringify({n:G.L.length,army:S.army,me:G.me,tr:S.trained?1:0,L:G.L.map(L=>({bk:G.bk.filter(b=>b.l==L.i&&b.hp>0).map(b=>({x:b.x|0,y:b.y|0,hp:b.hp|0})),cmd:rd(L.bw),k:L.k,gr:L.gr,st:L.st,ba:L.ba,bb:L.bb,tk:L.tk,tp:L.tp.map(v=>+v.toFixed(1)),rsel:L.rsel,dip:L.dip,stg:{n:rd(L.stg.net.w),v:rd(L.stg.vnet.w),up:L.stg.up||0,vl:L.stg.vl||0},chp:L.chp?L.chp.map(c=>c?{f:c.f|0,w:rd(c.w)}:null):null,pool:L.pool.map(p=>p.map(q=>({w:rd(q.w),f:q.f|0})))}))});
 function save(){try{localStorage.setItem('legion-war',saveStr())}catch(e){}}
@@ -320,7 +325,10 @@ function mkRock(r){const n=Math.ceil(r/4),s=n*2+2,c=document.createElement('canv
 function ptx(s,px,col){const k=s+px+col;if(PT[k])return PT[k];const f='bold '+px+'px DotGothic16,sans-serif',c=document.createElement('canvas'),x=c.getContext('2d');x.font=f;c.width=Math.ceil(x.measureText(s).width)+2;c.height=px+4;x.font=f;x.fillStyle='#fff';x.textBaseline='top';x.fillText(s,1,1);const im=x.getImageData(0,0,c.width,c.height),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>100?255:0;x.putImageData(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return PT[k]=c}
 const WTR=v=>vn(v/130+37,v/53+11)+vn(v*7+3,v*3+5)*.4>.78;
 function terrain(){const x=tc.getContext('2d'),im=x.createImageData(TW,TH),d=im.data,B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],th=[.36,.46,.58,.68,.74];for(let j=0;j<TH;j++)for(let i=0;i<TW;i++){const n=vn(i/90,j/90)*.34+vn(i/34,j/34)*.3+vn(i/13,j/13)*.22+vn(i/5,j/5)*.14+(B[(j&3)*4+(i&3)]/16-.5)*.06;let k=0;while(k<5&&n>th[k])k++;let c=PAL[k];const mo=vn(i/140+9,j/140+5);c=[c[0]*(0.88+mo*.24)|0,c[1]*(0.9+mo*.2)|0,c[2]*(0.92+mo*.16)|0];if(k==0&&hs(i*3,j*7)>.86)c=[26,56,32];else if(k==0&&hs(i*3,j*7+1)>.9)c=[88,140,70];else if(k>=3&&mo>.62)c=[c[0]+14|0,c[1]+10|0,c[2]-6|0];
-const wv=vn(i/38+7,j/38+3);if(wv>.74){const dp=(wv-.74)*3;c=[24-18*dp|0,62-30*dp|0,120+60*dp|0]}
+const wv=vn(i/38+7,j/38+3),edge=Math.min(i,j,TW-1-i,TH-1-j);const isSea=edge<TW*.055,isLk=wv>.86;
+if(isSea||isLk){const dp=isSea?.9:(wv-.86)*8;c=[26-20*dp|0,70-34*dp|0,130+70*dp|0];
+if(edge>=TW*.03){c=[c[0]+34|0,c[1]+52|0,c[2]+30|0]}}
+else if(edge<TW*.055+9){c=[Math.min(255,c[0]+72)|0,Math.min(255,c[1]+58)|0,c[2]|0]}
 const p=(j*TW+i)*4;d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=255}x.putImageData(im,0,0)}
 function draw(){g.imageSmoothingEnabled=false;g.setTransform(1,0,0,1,0,0);const cw=cv.width,ch=cv.height,z=cam.z,sx=x=>Math.round((x-cam.x)*z+cw/2),sy=y=>Math.round((y-cam.y)*z+ch/2),vw=cw/z/2+80,vh=ch/z/2+80,vis=(x,y)=>Math.abs(x-cam.x)<vw&&Math.abs(y-cam.y)<vh,F=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},BR=[[-1,-1],[1,-1],[-1,1],[1,1]];
 F('#1a1c2c',0,0,cw,ch);g.drawImage(tc,sx(0),sy(0),Math.round(W*z),Math.round(H*z));g.strokeStyle='#ffcd75';g.strokeRect(sx(0)-.5,sy(0)-.5,Math.round(W*z)+1,Math.round(H*z)+1);
