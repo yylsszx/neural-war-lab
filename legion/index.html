@@ -130,14 +130,15 @@ if(t.hq){G.L[sl].sc+=dm*.01;if(t.hp<=0)hqDown(t,s)}else if(t.hp<=0)die(t,s)}
 function die(v,s){v.dead=1;v.hp=0;const L=G.L[v.l],sl=s.l!=null?s.l:s.i;L.n--;L.d++;L.sc-=.6;if(sl!=v.l){const K=G.L[sl];K.k++;K.sc++;if(s.kl!=null)s.kl++}submit(v);fxp(v.x,v.y,v.ty==1?10:5,v.ty==1?'#ffb347':'#ddd',90,.5);if(v.ty==1)sfx(1,v.x,v.y)}
 function hqDown(q,s){q.hp=0;const K=G.L[s.l!=null?s.l:s.i];K.k+=3;K.sc+=8;q.sc-=15;fxp(q.x,q.y,40,'#ff8a3d',220,1);sfx(1,q.x,q.y);feed(K.nm+' 摧毁了 '+q.nm+' 总部 · '+q.nm+'覆灭',K.c);
 for(const u of G.u)if(u.l==q.i&&!u.dead)die(u,s)}
-function fire(u,e,T){const a0=Math.atan2(e.y-u.y,e.x-u.x);
+function fire(u,e,T){const a0=Math.atan2(e.y-u.y,e.x-u.x);const dmB=u.cb?1.12:1;
 if(u.ty==2){G.sh.push({k:1,sx:u.x,sy:u.y,tx:e.x+(M()-.5)*70,ty:e.y+(M()-.5)*70,x:u.x,y:u.y,t:1.1,tt:1.1,u,l:u.l});sfx(1,u.x,u.y);return}
 if(u.ty==5){const a=a0+(M()-.5)*.08;G.sh.push({k:2,x:u.x+Math.cos(a0)*14,y:u.y+Math.sin(a0)*14,vx:Math.cos(a)*300,vy:Math.sin(a)*300,t:3.2,u,l:u.l,tgt:e});sfx(1,u.x,u.y);return}
 if(u.ty==1){const a=u.a+(M()-.5)*.09;G.sh.push({k:0,x:u.x+Math.cos(u.a)*16,y:u.y+Math.sin(u.a)*16,vx:Math.cos(a)*560,vy:Math.sin(a)*560,t:1,u,l:u.l});sfx(0,u.x,u.y);return}
 const aim=Math.max(0,1-Math.abs(nr(a0-u.a))/1.2);
-if(aim>0&&M()<aim*(.9-.25*u.ed/T.rg)*.88)dmgTo(u,e,T.dm*(1+.12*G.L[u.l].tk[0])*(e.hq?1:CTR[u.ty*6+e.ty]));
+if(aim>0&&M()<aim*(.9-.25*u.ed/T.rg)*.88)dmgTo(u,e,T.dm*(1+.12*G.L[u.l].tk[0])*(e.hq?1:CTR[u.ty*6+e.ty])*dmB);
 if(G.tr.length<300)G.tr.push([u.x,u.y,e.x,e.y,.1,u.l]);sfx(0,u.x,u.y)}
 function act(u,L){const T=TY[u.ty],o=u.o,e=u.e&&u.e.hp>0?u.e:null;
+u.cb=(L.hp>0&&Math.hypot(L.fx-u.x,L.fy-u.y)<300)?1:0;
 const fl=e?null:flowDir(u);
 const des=e?Math.atan2(e.y-u.y,e.x-u.x):(fl!=null?fl:Math.atan2(u.gy-u.y,u.gx-u.x));
 const turn=nr(des+o[1]*.9-u.a)*2.2;
@@ -148,7 +149,8 @@ u.sp2=Math.max(-T.sp*.7,Math.min(T.sp*1.05,u.sp2+Math.max(-T.sp*2.2*DT,Math.min(
 const v=u.sp2*DT,sv=ts*DT;
 u.x+=Math.cos(u.a)*v-Math.sin(u.a)*sv;u.y+=Math.sin(u.a)*v+Math.cos(u.a)*sv;u.cd-=DT;u.age+=DT;
 if(e&&u.cd<=0&&u.ed<=T.rg){const aq=Math.abs(nr(Math.atan2(e.y-u.y,e.x-u.x)-u.a)),gate=Math.max(.05,.3-.19*Math.max(-1,Math.min(1,o[2])));
-if(u.ed<T.rg*.42||aq<gate){fire(u,e,T);u.cd=T.rf*(1-.14*Math.max(0,o[2]))*(.9+M()*.2)}}}
+const p2=L.stgCmd&&L.stgCmd.post==2;
+if((u.ed<T.rg*.42||aq<gate)&&(!p2||u.ed<T.rg*.55)){fire(u,e,T);u.cd=T.rf*(1-.14*Math.max(0,o[2]))*(u.cb?0.92:1)*(.9+M()*.2)}}}
 function botAct(u){const T=TY[u.ty],e=u.e&&u.e.hp>0?u.e:null,cl=v=>Math.max(-1,Math.min(1,v));
 const fl=flowDir(u),fla=fl!=null?fl:Math.atan2(u.gy-u.y,u.gx-u.x);
 let want,mv,fr=0;
@@ -161,7 +163,8 @@ else{want=fla;mv=1}
 return[mv,cl(nr(want-u.a)*.55),fr,0,0,0,0,0]}
 function prod(L){const late=G.t>3600;if(L.hp<=0||L.n>=Math.min(late?38:75,(late?24:40)+L.nd*(late?6:10))||G.u.length>=S.gcap)return;if(L.hp<1100&&M()<.5)return;
 const m=L.mix,ec=1-.05*L.tk[3];let s=0;for(let j=0;j<6;j++)if(unl(L,j))s+=m[j];if(s<=0)s=1;
-for(let i=0;i<2;i++){let ty=0,r=M()*s;for(let j=0;j<6;j++){if(!unl(L,j))continue;r-=m[j];if(r<=0){ty=j;break}}
+const pc=(L.stgCmd&&L.stgCmd.post!=2)?1+Math.round(L.stgCmd.alloc*2):1;
+for(let i=0;i<pc;i++){let ty=0,r=M()*s;for(let j=0;j<6;j++){if(!unl(L,j))continue;r-=m[j];if(r<=0){ty=j;break}}
 if(L.sup<TY[ty].c*ec){if(L.sup<TY[0].c*ec)return;ty=0}L.sup-=TY[ty].c*ec;const a=M()*6.283;mk(L,ty,L.x+Math.cos(a)*55,L.y+Math.sin(a)*55)}}
 function cmdr(L){const n=G.L.length,tot=G.u.length||1;let thr=0;for(const u of G.u)if(u.l!=L.i&&Math.hypot(u.x-L.x,u.y-L.y)<550)thr++;
 const gv=Object.values(L.gr||{}),gmax=gv.length?Math.min(1,Math.max(...gv)/600):0;const SC=L.stgCmd||{tx:L.x,ty:L.y,post:1,alloc:.5};const sta=Math.atan2(SC.ty-L.y,SC.tx-L.x);
@@ -172,7 +175,13 @@ if(SC.post==2){L.fx=L.x;L.fy=L.y;L.aggr=.25;L.mix=[.6,.1,.05,0,.25,0];return}
 if((S.ai&&L.i==(S.aiT!=null?S.aiT:G.me))||!L.ai||L.hp<=0)return;const ST=STRATS[L.st];const C=[];for(const nd of G.N)C.push([nd.x,nd.y,nd.o==L.i?.1:nd.o<0?.7:.9,nd.o>=0&&nd.o!=L.i?Math.min(1,(L.gr[nd.o]||0)/600):0,ST.nw,Math.hypot(nd.x-SC.tx,nd.y-SC.ty)]);for(const q of G.L)if(q.i!=L.i&&q.hp>0&&!Pact(L.i,q.i))C.push([q.x,q.y,.5+.5*(1-q.hp/2200),Math.min(1,(L.gr[q.i]||0)/600),ST.hw,Math.hypot(q.x-SC.tx,q.y-SC.ty)]);C.push([L.x,L.y,thr/12,0,ST.dw,Math.hypot(SC.tx-L.x,SC.ty-L.y)]);
 let b=-1e9,bc=C[0];for(const c of C){let en=0;for(const u of G.u)if(u.l!=L.i&&!Pact(L.i,u.l)&&Math.hypot(u.x-c[0],u.y-c[1])<260)en++;const s=o[0]*(1-Math.hypot(c[0]-L.x,c[1]-L.y)/3600)-o[1]*en/20+o[2]*c[2]+o[7]*c[3]+c[4]*.7+(1-c[5]/W)*(SC.post==0?1.2:.3)+M()*.05;if(s>b){b=s;bc=c}}
 if(L.jt!=null&&G.L[L.jt]&&G.L[L.jt].hp>0){const j=G.L[L.jt];if(Math.hypot(j.x-SC.tx,j.y-SC.ty)<700||L.st%2==0){bc=[j.x,j.y]}}
-L.fx=bc[0];L.fy=bc[1];L.aggr=ST.aggr*(SC.post==0?1:.85)*(0.7+.6*SC.alloc);L.mix=ST.mix.slice();
+L.fx=bc[0];L.fy=bc[1];
+const gA=ST.mix[0]+ST.mix[3]+ST.mix[4]||.01,gB=ST.mix[1]+ST.mix[5]||.01,gC=ST.mix[2]||.01;
+const g=[Math.exp(2*o[4]),Math.exp(2*o[5]),Math.exp(2*o[6])],gs=g[0]+g[1]+g[2];
+let gm=[g[0]/gs*gA,g[1]/gs*gB,g[2]/gs*gC];
+L.mix=[gm[0]*ST.mix[0]/gA,gm[1]*ST.mix[1]/gB,gm[2]*ST.mix[2]/gC,gm[0]*ST.mix[3]/gA,gm[0]*ST.mix[4]/gA,gm[1]*ST.mix[5]/gB];
+const ms=L.mix.reduce((s,v)=>s+Math.max(.05,v),0)||1;L.mix=L.mix.map(v=>Math.max(.05,v)/ms);
+L.aggr=Math.max(.15,Math.min(.95,ST.aggr*(SC.post==0?1:.85)*(0.7+.6*SC.alloc)*(0.85+.15*(o[3]+1))));
 let best=-1e9,bi=null;for(let i=0;i<TECH.length;i++){if(L.tk[i]>=TECH[i].max||(i==4&&L.tk[0]<1))continue;const v=(o[8+i]||0)+(ST.tb==i?.6:0);if(v>best){best=v;bi=i}}if(bi!=null)L.rsel=bi}
 function bootEnd(){for(const u of G.u)if(!u.dead&&u.X&&!(S.bcp>0&&u.l%2==1))submit(u);ppoAll();
 S.bcr++;let msg=null,col='#ffcd75';
@@ -190,7 +199,7 @@ else msg='试炼第'+S.p2r+'轮：单位/脚本击杀比 '+S.ratio+' · 连胜 '
 const sv=JSON.parse(saveStr()).L;newWar(G.L.length,S.army,G.me,sv,0);
 if(S.bc)G.L.forEach(L=>L.dip={});
 if(msg)feed(msg,col)}
-function tick(){G.t+=DT;const k=++G.k,U=G.u;grid();if(S.hm&&HM&&k%30==0)for(const u of U)if(!u.dead)HM[u.l][(u.y/CS|0)*GW+(u.x/CS|0)]++;if(S.ai&&S.aiT>=0&&G.L[S.aiT]&&G.L[S.aiT].hp>0&&G.t-aiL>5)aiAsk();
+function tick(){G.t+=DT;const k=++G.k,U=G.u;grid();if(S.hm&&HM&&k%30==0)for(const u of U)if(!u.dead)HM[u.l][(u.y/CS|0)*GW+(u.x/CS|0)]++;if(S.ai&&S.aiT>=0&&G.L[S.aiT]&&G.L[S.aiT].hp>0&&G.t-aiL>3)aiAsk();
 for(const L of G.L)if(L.hp>0&&L.stg&&!(S.ai&&S.aiT==L.i)&&(k%300)==((L.i*37+19)%300))stratRun(L);
 if(k%600==11){let pn=0;for(const L of G.L)if(L.stg&&L.stg.buf.length>=16)pn+=ppoUpdate(L);if(pn&&G.fd)G.fd.push({s:'PPO 更新 '+pn+' 个军团统帅网络（critic/策略）',c:'#94b0c2',t:performance.now()})}
 if(k%8==4){const L=G.L[(k>>3)%G.L.length];if(L&&L.hp>0)flowBuild(L)}
@@ -205,12 +214,12 @@ for(const u of U){const r0=TY[u.ty].r;for(const r of G.rk){const dx=u.x-r.x,dy=u
 if(k&1)for(const u of U){const cx=u.x/CS|0,cy=u.y/CS|0;let n=0;for(let j=cy-1;j<=cy+1&&n<10;j++)for(let i=cx-1;i<=cx+1&&n<10;i++){if(i<0||j<0||i>=GW||j>=GH)continue;const c=GR[j*GW+i];if(c)for(const o of c){if(o===u||o.dead)continue;n++;const dx=u.x-o.x,dy=u.y-o.y,d2=dx*dx+dy*dy,m=TY[u.ty].r+TY[o.ty].r+1;if(d2<m*m&&d2>.01){const d=Math.sqrt(d2),p=(m-d)*.5;u.x+=dx/d*p;u.y+=dy/d*p}if(n>=10)break}}}
 for(const s of G.sh){s.t-=DT;
 if(s.k==1){if(s.t<=0){s.d=1;fxp(s.tx,s.ty,14,'#ffb347',120,.5);sfx(1,s.tx,s.ty);
-for(const u2 of U)if(u2.l!=s.l&&!u2.dead){const d=Math.hypot(u2.x-s.tx,u2.y-s.ty);if(d<55)dmgTo(s.u,u2,32*(1+.12*G.L[s.l].tk[0])*CTR[2*6+u2.ty]*(1-d/80))}
+for(const u2 of U)if(u2.l!=s.l&&!u2.dead){const d=Math.hypot(u2.x-s.tx,u2.y-s.ty);if(d<55)dmgTo(s.u,u2,32*(1+.12*G.L[s.l].tk[0])*CTR[2*6+u2.ty]*(1-d/80)*(s.u.cb?1.12:1))}
 for(const q of G.L)if(q.i!=s.l&&q.hp>0&&Math.hypot(q.x-s.tx,q.y-s.ty)<70)dmgTo(s.u,q,32)}}
 else{s.x+=s.vx*DT;s.y+=s.vy*DT;
 if(s.k==2&&s.tgt&&!s.tgt.dead&&s.tgt.hp>0){const ca=Math.atan2(s.vy,s.vx),ta=Math.atan2(s.tgt.y-s.y,s.tgt.x-s.x),na=ca+Math.max(-2.4*DT,Math.min(2.4*DT,nr(ta-ca))),sp=Math.hypot(s.vx,s.vy);s.vx=Math.cos(na)*sp;s.vy=Math.sin(na)*sp}
 if(s.x<0||s.x>W||s.y<0||s.y>H)s.d=1;
-else{for(const u2 of U)if(u2.l!=s.l&&!u2.dead&&Math.hypot(u2.x-s.x,u2.y-s.y)<TY[u2.ty].r+9){s.d=1;dmgTo(s.u,u2,(s.u.ty==1?17:45)*(1+.12*G.L[s.l].tk[0])*(u2.hq?1:CTR[s.u.ty*6+u2.ty]));fxp(s.x,s.y,5,'#ffd27a',90,.25);break}
+else{for(const u2 of U)if(u2.l!=s.l&&!u2.dead&&Math.hypot(u2.x-s.x,u2.y-s.y)<TY[u2.ty].r+9){s.d=1;dmgTo(s.u,u2,(s.u.ty==1?17:45)*(1+.12*G.L[s.l].tk[0])*(u2.hq?1:CTR[s.u.ty*6+u2.ty])*(s.u.cb?1.12:1));fxp(s.x,s.y,5,'#ffd27a',90,.25);break}
 if(!s.d)for(const q of G.L)if(q.i!=s.l&&q.hp>0&&Math.hypot(q.x-s.x,q.y-s.y)<44){s.d=1;dmgTo(s.u,q,s.u.ty==1?17:45);break}}}}
 G.sh=G.sh.filter(s=>!s.d);
 if(k%4==0)for(const q of G.L)if(q.hp>0){q.cd-=4*DT;if(q.cd<=0){let e=null,ed=300;for(const u of U)if(u.l!=q.i&&!u.dead&&!Pact(q.i,u.l)){const d=Math.hypot(u.x-q.x,u.y-q.y);if(d<ed){ed=d;e=u}}if(e){dmgTo(q,e,12);G.tr.push([q.x,q.y,e.x,e.y,.12,q.i]);q.cd=.8}}}
@@ -249,7 +258,7 @@ $('gr2').innerHTML=G.L.map(L=>{const g=Object.entries(L.gr||{}).sort((a,b)=>b[1]
 $('strat2').innerHTML=G.L.map(L=>'<span style=color:'+(L.hp>0?L.c:'#566c86')+'>'+L.nm+'</span> 当前<b>'+STRATS[L.st].n+'</b>｜'+L.ba.map((a,i)=>STRATS[i].n+(a/(a+L.bb[i])*100|0)+'%').join(' ')).join('<br>')
 $('tech2').innerHTML=G.L.map(L=>{const t=TECH.map((q,i)=>q.n+(L.tk[i]||0)+(q.u&&L.tk[i]?'✓':'')).join(' ');const rp=L.rsel!=null&&L.tk[L.rsel]<TECH[L.rsel].max?'｜研发:'+TECH[L.rsel].n+' '+(Math.min(99,L.tp[L.rsel]/TECH[L.rsel].cost[L.tk[L.rsel]]*100)|0)+'%':'';return '<span style=color:'+(L.hp>0?L.c:'#566c86')+'>'+L.nm+'</span> '+t+rp}).join('<br>')
 $('bcs').textContent=S.bc?'第'+(S.bcp+1)+'阶段 '+BCP[S.bcp]+(S.bcp==2?' · 试炼第'+((S.p2r||0)+1)+'轮 击杀比 '+(S.ratio||0)+'（趋势 '+(S.rh||[]).slice(-6).join(' ')+'）连胜'+(S.win2||0)+'/2 · 损失 '+S.bcl.toFixed(3):' · 第'+(S.bcr+1)+'/'+BCN[S.bcp]+'轮 · '+(G.t|0)+'/'+S.bct+'s · 损失 '+S.bcl.toFixed(3)):(S.trained?'已毕业（完胜最强脚本）· 冠军锚定生产中':(G.L.some(L=>L.chp&&L.chp.some(c=>c))?'有历史最强单位可载入':'未运行——把全体士兵练成流场寻路+战术决策的超级单位，毕业需完胜最强脚本'))
-$('stg2').innerHTML=G.L.map(L=>{const SC=L.stgCmd;const po=SC?(SC.post==0?'进攻':SC.post==2?'撤退':'固守'):'-';const pact=G.L.filter(q=>Pact(L.i,q.i)).map(q=>q.nm.slice(0,2)).join('·')||'无';return '<span style=color:'+(L.hp>0?L.c:'#566c86')+'>'+L.nm+'</span> '+(SC?po+' 投入'+(SC.alloc*100|0)+'% 目标('+(SC.tx|0)+','+(SC.ty|0)+')':'未决策')+'｜协定:'+pact+'｜PPO更新'+((L.stg.up||0))+'次·价值损失'+((L.stg.vl||0)).toFixed(2)}).join('<br>')}}
+$('stg2').innerHTML=G.L.map(L=>{const SC=L.stgCmd;const po=SC?(SC.post==0?'进攻':SC.post==2?'撤退':'固守'):'-';const pact=G.L.filter(q=>Pact(L.i,q.i)).map(q=>q.nm.slice(0,2)).join('·')||'无';const buffed=G.u.filter(u=>u.l==L.i&&!u.dead&&u.cb).length;return '<span style=color:'+(L.hp>0?L.c:'#566c86')+'>'+L.nm+'</span> '+(SC?po+' 投入'+(SC.alloc*100|0)+'% 目标('+(SC.tx|0)+','+(SC.ty|0)+')':'未决策')+'｜指挥增益 '+buffed+' 单位(+12%伤+8%射速)｜配比'+L.mix.map(v=>(v*100|0)).join(',')+'｜协定:'+pact+'｜PPO'+((L.stg.up||0))+'次'}).join('<br>')}}
 function mini(){mm.drawImage(tc,0,0,220,138);for(const n of G.N){mm.fillStyle=n.o<0?'#fff':G.L[n.o].c;mm.fillRect(n.x/W*220-3,n.y/H*138-3,6,6)}for(const u of G.u){mm.fillStyle=G.L[u.l].c;mm.fillRect(u.x/W*220,u.y/H*138,2,2)}for(const L of G.L){mm.strokeStyle=L.c;mm.lineWidth=2;mm.strokeRect(L.x/W*220-4,L.y/H*138-4,8,8)}
 const vw=cv.width/cam.z/W*220,vh=cv.height/cam.z/H*138;mm.strokeStyle='#fff';mm.lineWidth=1;mm.strokeRect(cam.x/W*220-vw/2,cam.y/H*138-vh/2,vw,vh)}
 function draw(){const cw=cv.width,ch=cv.height,k=cam.z*DPR;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0a0e11';g.fillRect(0,0,cw,ch);g.setTransform(k,0,0,k,cw/2-cam.x*k,ch/2-cam.y*k);
@@ -325,7 +334,12 @@ if(wantPact){L.dip[q.i]=G.t+300;q.dip=q.dip||{};q.dip[L.i]=G.t+300;myPacts++;fee
 else{if((myGr>350&&hisGr>350)||L.hp>1600||(q.dip&&q.dip[L.i]&&q.dip[L.i]<G.t)){delete L.dip[q.i];if(q.dip)delete q.dip[L.i];myPacts--;feed(L.nm+' 与 '+q.nm+' 的协定破裂',L.c)}}}
 L.jt=null;for(const q of G.L)if(q.i!=L.i&&Pact(L.i,q.i)&&q.hp>0){const qf=Object.entries(q.gr||{}).sort((a,b)=>b[1]-a[1])[0];if(qf&&top!=null&&+qf[0]==top){L.jt=top;feed(L.nm+' 与 '+q.nm+' 联合打击 '+(G.L[top]?G.L[top].nm:''),'#a7f070');break}}}
 function stratRun(L){const o=stratObs(L);const a=L.stg.net.run(o);const dx=Math.max(-1,Math.min(1,a[0])),dy=Math.max(-1,Math.min(1,a[1]));
-const cmd={tx:L.x+dx*W*.42,ty:L.y+dy*H*.42,post:a[2]>.2?0:a[2]<-.2?2:1,alloc:(a[3]+1)/2};
+const wx=L.x+dx*W*.42,wy=L.y+dy*H*.42;let bt=null,bd=1e9;const cand=[];
+for(const q of G.L)if(q.i!=L.i&&q.hp>0&&!Pact(L.i,q.i))cand.push([q.x,q.y]);
+for(const nd of G.N)if(nd.o!=L.i)cand.push([nd.x,nd.y]);
+cand.push([L.x,L.y]);
+for(const c of cand){const d=Math.hypot(c[0]-wx,c[1]-wy);if(d<bd){bd=d;bt=c}}
+const cmd={tx:bt[0],ty:bt[1],post:a[2]>.2?0:a[2]<-.2?2:1,alloc:(a[3]+1)/2};
 if(L.stg.prev){const r=Gsc(L)-L.stg.prev.s;if(L.stg.buf.length>60)L.stg.buf.shift();L.stg.buf.push({o:L.stg.prev.o,a:L.stg.prev.a,lp:L.stg.prev.lp,r})}
 L.stg.prev={o,a:[dx,dy,a[2],a[3]],lp:-(((dx-a[0])**2+(dy-a[1])**2+(a[2]-a[2])**2+(a[3]-a[3])**2))/2,s:Gsc(L)};
 L.stgCmd=cmd;L.sc3=(L.sc3||0)*.5+((G.u.filter(u=>u.l==L.i).length)/75)*10;
